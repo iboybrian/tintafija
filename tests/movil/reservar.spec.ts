@@ -13,7 +13,7 @@ test('el cliente reserva desde el celular y ve cómo pagar', async ({ page }) =>
   await page.getByText('Mediano').click()
   await expect(page.getByText('No hay horarios libres')).toBeVisible()
   await page.getByText('Ana Prueba').click()
-  await page.getByRole('radio', { name: / am$/ }).first().check({ force: true })
+  await page.getByRole('radio', { name: / [ap]m$/ }).first().check({ force: true })
   await page.getByLabel('Zona del cuerpo').fill('Hombro')
   await page.getByLabel('Tamaño aproximado').fill('8 cm')
   await page.getByLabel('Tu idea').fill('Una golondrina')
@@ -32,6 +32,14 @@ test('el cliente reserva desde el celular y ve cómo pagar', async ({ page }) =>
   await expect(page.getByText('Envía el anticipo')).toContainText(/\d [ap]m\. Si no/)
   await expect(page.getByRole('link', { name: 'Abrir link de pago' })).toHaveAttribute('href', 'https://pagos.prueba.test/x')
   await sinDesborde(page)
+  // Turnstile pide 300 px: no debe ensanchar la tarjeta, ni en celulares de 320.
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 740 })
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Subir comprobante' })).toBeEnabled({ timeout: 15_000 })
+    const derecha = await page.locator('.hoja').last().evaluate((h) => h.getBoundingClientRect().right)
+    expect(derecha, `tarjeta a ${width} px`).toBeLessThanOrEqual(width - 16)
+  }
   const cita = ok(await admin.from('citas').select().eq('estudio_id', e.estudio.id).single())
   expect(cita).toMatchObject({ estado: 'pendiente', cliente_whatsapp: '50241234567', zona_cuerpo: 'Hombro' })
   expect(cita.foto_path).toMatch(/\.jpg$/) // la foto se achicó en el celular

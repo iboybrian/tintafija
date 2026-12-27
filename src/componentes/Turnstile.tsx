@@ -32,7 +32,7 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
       id = window.turnstile!.render(caja.current, {
         sitekey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
         language: 'es',
-        size: 'flexible',
+        size: caja.current.clientWidth < 300 ? 'compact' : 'flexible', // flexible mide 300 px como mínimo
         callback: (t: string) => avisar.current(t),
         'expired-callback': () => avisar.current(''),
       })
@@ -44,7 +44,7 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
   }, [])
 
   return (
-    <div>
+    <div className="-mx-1">
       <div ref={caja} className="min-h-16" />
       {fallo && <p role="alert" className="text-alerta">No cargó la verificación. Revisa tu conexión y recarga la página.</p>}
     </div>
