@@ -1,0 +1,36 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "tintafija",
+  "api": { "enabled": true, "port": 54321, "schemas": ["public"], "max_rows": 1000, "auto_expose_new_tables": false },
+  "db": {
+    "port": 54322,
+    "major_version": 17,
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  },
+  "realtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "storage": { "enabled": true, "file_size_limit": "8MiB" },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:5173",
+    "additional_redirect_urls": ["http://127.0.0.1:5173/**"],
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "max_frequency": "1s",
+      "template": {
+        "confirmation": { "subject": "Confirma tu cuenta de TintaFija", "content_path": "./supabase/templates/confirmacion.html" },
+        "recovery": { "subject": "Cambia tu contraseña de TintaFija", "content_path": "./supabase/templates/recuperar.html" }
+      }
+    },
+    "rate_limit": { "email_sent": 1000, "sign_in_sign_ups": 1000 },
+    // Clave de prueba pública de Cloudflare: siempre aprueba. La real se configura en el panel de Supabase.
+    "captcha": { "enabled": true, "provider": "turnstile", "secret": "1x0000000000000000000000000000000AA" }
+  },
+  "functions": {
+    // Ambas autorizan dentro del código: una es pública y la otra exige TAREAS_SECRET.
+    "publico": { "verify_jwt": false },
+    "tareas": { "verify_jwt": false }
+  }
+}
