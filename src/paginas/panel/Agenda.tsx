@@ -78,8 +78,8 @@ export function Agenda() {
       <section aria-label="Resumen" className="hoja">
         <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-3">
           {[
-            ['Citas de esta semana', activas.length],
-            ['Anticipos aprobados de esta semana', dinero(aprobado, estudio.moneda)],
+            ['Citas de la semana', activas.length],
+            ['Anticipos aprobados de la semana', dinero(aprobado, estudio.moneda)],
             ['Inasistencia, últimos 90 días', asistencias ? `${Math.round((datos.faltaron / asistencias) * 100)} %` : 'Sin datos aún'],
           ].map(([t, v]) => (
             <div key={t} className="flex items-baseline justify-between gap-3 sm:block">

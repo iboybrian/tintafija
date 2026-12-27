@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 const url = process.env.VITE_SUPABASE_URL!
 const publica = process.env.VITE_SUPABASE_PUBLISHABLE_KEY!
@@ -83,4 +83,52 @@ export async function entrar(page: Page, correo: string) {
   await page.getByLabel('Contraseña').fill(CLAVE)
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByRole('link', { name: 'Agenda' })).toBeVisible()
+}
+
+export const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+
+export const ipAlAzar = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`
+
+/** Llama a la API pública como la llamaría un navegador. Cada llamada usa otra IP para no gastar el límite. */
+export async function llamar(ruta: string, datos?: Record<string, string | Blob>, ip = ipAlAzar()) {
+  const body = datos && new FormData()
+  for (const [k, v] of Object.entries(datos ?? {})) body!.set(k, v)
+  const r = await fetch(`${FUNCION}/${ruta}`, { method: datos ? 'POST' : 'GET', body, headers: { 'cf-connecting-ip': ip } })
+  return { status: r.status, datos: await r.json() }
+}
+
+export const horariosLibres = async (e: Estudio, dias = 5): Promise<string[]> =>
+  (await llamar(`horarios?tatuador=${e.tatuador.id}&servicio=${e.servicio.id}&desde=${fecha(dias)}`)).datos
+
+export const datosReserva = (e: Estudio, inicio: string, cambios: Record<string, string | Blob> = {}) => {
+  const quien = azar()
+  return {
+    estudio: e.estudio.slug, tatuador: e.tatuador.id, servicio: e.servicio.id, inicio, nombre: 'Clienta Prueba',
+    whatsapp: `4${Math.floor(1e6 + Math.random() * 9e6)}`, correo: `cliente-${quien}@prueba.test`,
+    zona: 'Antebrazo', tamano: '10 cm', descripcion: 'Una rosa', mayor: 'si', politica: 'si', turnstile: TURNSTILE, ...cambios,
+  }
+}
+
+/** Reserva pública lista: devuelve el token del cliente y la fila de la cita. */
+export async function reservar(e: Estudio, cambios: Record<string, string | Blob> = {}) {
+  const [inicio] = await horariosLibres(e)
+  const r = await llamar('reservas', datosReserva(e, inicio, cambios))
+  expect(r, JSON.stringify(r.datos)).toMatchObject({ status: 201 })
+  const cita = ok(await admin.from('citas').select().eq('token', r.datos.token).single())
+  return { token: r.datos.token as string, cita }
+}
+
+/** Da a la página su propia IP, para que las pruebas en paralelo no compartan el límite de solicitudes. */
+export async function ipPropia(page: Page) {
+  const ip = ipAlAzar()
+  await page.route(`${FUNCION}/**`, (r) => r.continue({ headers: { ...r.request().headers(), 'cf-connecting-ip': ip } }))
+}
+
+/** Desplaza, espera y toca. Sin la pausa, Chromium entrega el clic al iframe de Turnstile que estaba ahí un cuadro antes. */
+export async function tocar(boton: Locator) {
+  await boton.scrollIntoViewIfNeeded()
+  await expect(boton).toBeEnabled({ timeout: 15_000 })
+  await boton.page().waitForTimeout(200)
+  await boton.click()
 }

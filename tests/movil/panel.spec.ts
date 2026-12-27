@@ -34,12 +34,11 @@ test('el dueño configura su estudio desde cero en el celular', async ({ page })
   await page.getByLabel('Instrucciones de pago').fill('Banco de prueba, cuenta 000')
   await page.getByLabel('Tu link de pago').fill('https://pagos.prueba.test/x')
   await page.getByRole('button', { name: 'Guardar pago' }).click()
-  await expect(page.getByText('Guardado.').last()).toBeVisible()
+  await expect.poll(async () => ok(await cliente.from('estudios').select().single()).link_pago).toBe('https://pagos.prueba.test/x')
 
   const horario = ok(await cliente.from('horarios').select())
   expect(horario).toEqual([expect.objectContaining({ dia_semana: 2, abre: '09:00:00', cierra: '17:00:00' })])
   expect(ok(await cliente.from('dias_libres').select())).toHaveLength(1)
-  expect(ok(await cliente.from('estudios').select().single()).link_pago).toBe('https://pagos.prueba.test/x')
 
   await page.getByRole('button', { name: 'Quitar' }).click()
   await expect(page.getByRole('button', { name: 'Quitar' })).toHaveCount(0)

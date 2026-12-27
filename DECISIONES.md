@@ -28,3 +28,12 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - El plazo nunca pasa de la hora de inicio de la cita.
 - La inasistencia se calcula sobre los últimos 90 días: "no llegó" entre "llegó" más "no llegó".
 - "Anticipos aprobados" suma los de las citas de la semana que se está viendo, aunque alguna se haya cancelado después.
+
+## Reservas públicas
+
+- Horarios cada 30 minutos, con 3 horas de anticipación mínima y hasta 60 días adelante.
+- Máximo 2 reservas pendientes por persona (mismo WhatsApp o correo) en cada estudio, para que nadie acapare la agenda.
+- Límites por IP: 10 reservas por hora y 120 lecturas por minuto. En redes móviles varias personas comparten IP, por eso no son más bajos.
+- Fotos: JPG, PNG o WebP de hasta 8 MB. El servidor revisa los primeros bytes, no el nombre del archivo.
+- El celular achica las fotos a 1800 px antes de subirlas. Así pesan menos y pierden los datos de ubicación.
+- Se guarda una copia de la política de anticipo que aceptó cada cliente, por si el dueño la cambia después.
