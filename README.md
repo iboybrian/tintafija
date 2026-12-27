@@ -42,7 +42,7 @@ Hazlos en este orden, porque cada uno usa datos del anterior. Ten a mano un arch
 
 1. El proyecto ya existe: [uwezrbkmjcncfismgmor](https://supabase.com/dashboard/project/uwezrbkmjcncfismgmor). Ten a mano la contraseña de su base de datos.
 2. En **Settings > API Keys**, copia la *Publishable key* y la *Secret key*. La secreta nunca va en el sitio ni en el código.
-3. Sube la base de datos. El código es el del proyecto en la nube:
+3. La base de datos ya está subida. Para subir migraciones nuevas más adelante:
 
    ```powershell
    npx supabase login
@@ -82,7 +82,7 @@ No uses `supabase config push`: la configuración del repositorio es para desarr
    | `CORREO_REMITENTE` | `TintaFija <citas@tintafija.kodyai.cloud>` |
    | `TAREAS_SECRET` | el secreto que generaste |
 
-3. Publica las funciones:
+3. Las funciones ya están publicadas. Si cambias alguna, publícalas de nuevo:
 
    ```powershell
    npx supabase functions deploy

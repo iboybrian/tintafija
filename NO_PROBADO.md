@@ -9,8 +9,8 @@ Todo lo automático corre contra Supabase local. Esto queda pendiente.
 - **Límite de solicitudes por IP.** Usa la cabecera `cf-connecting-ip`. En local la ponen las pruebas; falta confirmar que en Supabase llega con la IP del cliente y que no se puede falsificar.
 - **El sitio publicado.** Falta abrir `/estudio-demo` directo, y ver que se apliquen las cabeceras de `public/_headers`.
 - **Google Play.** No se ha empaquetado la app ni se ha enviado a revisión. Los pasos están en [PLAY_STORE.md](PLAY_STORE.md).
-- **Tareas programadas en Supabase en la nube.** En local sí corrieron solas cada minuto.
-- **Los pasos del README.** Se escribieron con la documentación actual, pero nadie los ha seguido todavía.
+- **Correos programados en la nube.** La tarea de cada minuto ya corre en Supabase, pero no envía nada hasta que existan las claves de Resend y los secretos de Vault.
+- **Los pasos del README.** Ya se subieron la base de datos y las funciones. Los demás pasos nadie los ha seguido todavía.
 
 ## Dispositivos
 
