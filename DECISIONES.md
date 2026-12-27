@@ -46,3 +46,14 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - Se agregaron dos correos que no pediste: cuando el dueño cancela y cuando cambia el horario. Sin ellos el cliente llegaría a una cita que ya no existe.
 - No hay correo cuando el horario se libera por falta de anticipo. El link privado sí lo muestra.
 - (tú) Fotos y comprobantes se borran 90 días después de la fecha de la cita. La cita se conserva.
+
+## Diseño, landing y demo
+
+- (tú) Identidad propia: violeta de papel de esténcil, amarillo de su hoja trasera y letra gótica para títulos. En toda la app, línea punteada es "pendiente" y relleno es "confirmada".
+- El estudio de ejemplo no acepta reservas, para no guardar datos de curiosos.
+- `npm run demo` solo toca el estudio marcado como demo.
+- La página de reservas no descarga la librería de Supabase, para que cargue rápido con datos móviles.
+
+## No se hizo
+
+- Correos con el nombre del estudio como remitente, reservas de varias sesiones y vista previa del estudio al compartir el link.

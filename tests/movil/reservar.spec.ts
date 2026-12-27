@@ -13,7 +13,7 @@ test('el cliente reserva desde el celular y ve cómo pagar', async ({ page }) =>
   await page.getByText('Mediano').click()
   await expect(page.getByText('No hay horarios libres')).toBeVisible()
   await page.getByText('Ana Prueba').click()
-  await page.getByRole('radio', { name: /a\. m\./ }).first().check({ force: true })
+  await page.getByRole('radio', { name: / am$/ }).first().check({ force: true })
   await page.getByLabel('Zona del cuerpo').fill('Hombro')
   await page.getByLabel('Tamaño aproximado').fill('8 cm')
   await page.getByLabel('Tu idea').fill('Una golondrina')
@@ -29,6 +29,7 @@ test('el cliente reserva desde el celular y ve cómo pagar', async ({ page }) =>
 
   await expect(page).toHaveURL(/\/cita\//)
   await expect(page.getByText('Banco de prueba, cuenta 000')).toBeVisible()
+  await expect(page.getByText('Envía el anticipo')).toContainText(/\d [ap]m\. Si no/)
   await expect(page.getByRole('link', { name: 'Abrir link de pago' })).toHaveAttribute('href', 'https://pagos.prueba.test/x')
   await sinDesborde(page)
   const cita = ok(await admin.from('citas').select().eq('estudio_id', e.estudio.id).single())

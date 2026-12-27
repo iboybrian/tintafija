@@ -11,14 +11,14 @@ const APP = Deno.env.get('APP_URL')!
 const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const fecha = (iso: string, zona: string) => new Intl.DateTimeFormat('es-GT', {
   timeZone: zona, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit',
-}).format(new Date(iso))
+}).format(new Date(iso)).replace(/([ap])\.\s?m\./, '$1m')
 
 function redactar(c: Correo) {
   const cuando = fecha(c.inicio, c.zona_horaria)
   const plazo = c.vence_en ? fecha(c.vence_en, c.zona_horaria) : ''
   const monto = new Intl.NumberFormat('es-GT', { style: 'currency', currency: c.moneda }).format(c.anticipo)
   const linkCita = `${APP}/cita/${c.token}`
-  const detalle = `${c.servicio} con ${c.tatuador}, ${cuando}`
+  const detalle = `${c.servicio} con ${c.tatuador}, ${cuando}.`
   const hola = `Hola, ${c.cliente}.`
 
   const tipos: Record<string, { asunto: string; parrafos: string[]; boton?: [string, string] }> = {

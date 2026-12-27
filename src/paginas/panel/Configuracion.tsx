@@ -76,13 +76,14 @@ function FichaTatuador({ t, horarios, recargar }: { t: Tatuador; horarios: Horar
               const nombre = nombreSemana(dia)
               return (
                 <div key={dia} className="group grid grid-cols-2 items-center gap-2 sm:grid-cols-[9rem_1fr_1fr]">
-                  <label className="col-span-2 flex min-h-11 items-center gap-3 first-letter:uppercase sm:col-span-1">
-                    <input type="checkbox" name={`d${dia}`} defaultChecked={!!h} className="size-5 accent-violeta" /> {nombre}
+                  <label className="col-span-2 flex min-h-11 items-center gap-3 sm:col-span-1">
+                    <input type="checkbox" name={`d${dia}`} defaultChecked={!!h} className="size-5 accent-violeta" />
+                    <span className="inline-block first-letter:uppercase">{nombre}</span>
                   </label>
                   <input type="time" name={`a${dia}`} aria-label={`Entrada ${nombre}`} required
-                    defaultValue={h?.abre.slice(0, 5) ?? '10:00'} className="entrada group-has-[:checkbox:not(:checked)]:hidden" />
+                    defaultValue={h?.abre.slice(0, 5) ?? '10:00'} className="entrada group-has-[[type=checkbox]:not(:checked)]:hidden" />
                   <input type="time" name={`c${dia}`} aria-label={`Salida ${nombre}`} required
-                    defaultValue={h?.cierra.slice(0, 5) ?? '18:00'} className="entrada group-has-[:checkbox:not(:checked)]:hidden" />
+                    defaultValue={h?.cierra.slice(0, 5) ?? '18:00'} className="entrada group-has-[[type=checkbox]:not(:checked)]:hidden" />
                 </div>
               )
             })}

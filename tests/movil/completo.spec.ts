@@ -37,7 +37,7 @@ test('de punta a punta: crea estudio, reserva, sube comprobante, aprueba y confi
   // La clienta reserva.
   await cliente.goto(`/aguja-${id}`)
   await cliente.getByText('Línea fina').click()
-  await cliente.getByRole('radio', { name: /m\.$/ }).first().check({ force: true })
+  await cliente.getByRole('radio', { name: / [ap]m$/ }).first().check({ force: true })
   await cliente.getByLabel('Zona del cuerpo').fill('Muñeca')
   await cliente.getByLabel('Tamaño aproximado').fill('3 cm')
   await cliente.getByLabel('Tu idea').fill('Una luna')

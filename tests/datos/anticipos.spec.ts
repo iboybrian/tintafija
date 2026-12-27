@@ -85,7 +85,10 @@ test('un correo que falla se reintenta con espera y no se duplica', async () => 
   expect(await listo()).toBe(false) // se rinde después de 9 intentos
   await poner(2, 9)
   const veces = await Promise.all([admin.rpc('tomar_correos', { p_max: 50 }), admin.rpc('tomar_correos', { p_max: 50 })])
-  expect(veces.flatMap((v) => v.data).filter((c) => c.id === fila.id).length).toBeLessThanOrEqual(1)
+  const tomados: string[] = veces.flatMap((v) => v.data).map((c) => c.id)
+  // Devuelve los correos de otras pruebas que corren a la vez: aquí se apartaron pero no se enviaron.
+  await admin.from('correos').update({ tomado_en: null, intentos: 0 }).in('id', tomados.filter((id) => id !== fila.id))
+  expect(tomados.filter((id) => id === fila.id).length).toBeLessThanOrEqual(1)
 })
 
 test('las tareas exigen el secreto y borran archivos de hace más de 90 días', async () => {
