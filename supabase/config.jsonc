@@ -29,8 +29,9 @@
     "captcha": { "enabled": true, "provider": "turnstile", "secret": "1x0000000000000000000000000000000AA" }
   },
   "functions": {
-    // Ambas autorizan dentro del código: una es pública y la otra exige TAREAS_SECRET.
+    // Todas autorizan dentro del código: una es pública, otra exige TAREAS_SECRET y otra la sesión del dueño.
     "publico": { "verify_jwt": false },
-    "tareas": { "verify_jwt": false }
+    "tareas": { "verify_jwt": false },
+    "cuenta": { "verify_jwt": false }
   }
 }

@@ -60,6 +60,16 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - `npm run demo` solo toca el estudio marcado como demo.
 - La página de reservas no descarga la librería de Supabase, para que cargue rápido con datos móviles.
 
+## Precio, textos legales y Google Play
+
+- (tú) $19 USD al mes. Se muestra como precio por estudio, no por tatuador. La app todavía no cobra la mensualidad.
+- (tú) Dominio `tintafija.kodyai.cloud`.
+- El dueño elimina su cuenta en `/eliminar-cuenta`, desde el panel o la web. Google Play pide las dos vías. Debe escribir "ELIMINAR".
+- El borrado es inmediato y total: estudio, citas, fotos y comprobantes. No hay periodo de gracia, para no guardar datos que alguien pidió borrar.
+- Al eliminar la cuenta no se avisa a los clientes con cita. La página le pide al dueño cancelarlas antes.
+- Un cliente no tiene cuenta. Para borrar sus datos escribe al estudio o al correo de contacto.
+- La app de Android abrirá directo el panel. La mensualidad no se vende dentro de la app, porque Google exigiría usar su sistema de cobro.
+
 ## No se hizo
 
 - Correos con el nombre del estudio como remitente, reservas de varias sesiones y vista previa del estudio al compartir el link.

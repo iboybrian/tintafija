@@ -71,6 +71,8 @@ test('valida dirección, zona horaria y WhatsApp del estudio', async () => {
   expect((await e.cliente.from('estudios').update({ zona_horaria: 'Luna/Crater' }).eq('id', e.estudio.id)).error).not.toBeNull()
   const { cliente } = await crearUsuario()
   const base = { nombre: 'Otro estudio', whatsapp: '50255551234' }
-  expect((await cliente.from('estudios').insert({ ...base, slug: 'panel' })).error?.code).toBe('23514')
+  for (const slug of ['panel', 'eliminar-cuenta']) {
+    expect((await cliente.from('estudios').insert({ ...base, slug })).error?.code, slug).toBe('23514')
+  }
   expect((await cliente.from('estudios').insert({ ...base, slug: e.estudio.slug })).error?.code).toBe('23505')
 })

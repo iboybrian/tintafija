@@ -97,6 +97,10 @@ export function MiCita() {
         href={linkWhatsapp(e.whatsapp, `Hola, soy ${c.cliente_nombre}. Te escribo por mi cita del ${cuando}.`)}>
         Escribir al estudio por WhatsApp
       </a>
+      <footer className="flex gap-x-4 text-sm">
+        <Link className="enlace" to="/privacidad">Privacidad</Link>
+        <Link className="enlace" to="/terminos">Términos</Link>
+      </footer>
     </main>
   )
 }

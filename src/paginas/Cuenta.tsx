@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Mandala } from '../componentes/Mandala'
 import { Turnstile } from '../componentes/Turnstile'
 import { Aviso, Campo, Marca } from '../componentes/ui'
@@ -76,8 +76,9 @@ const texto = (d: FormData, campo: string) => String(d.get(campo)).trim()
 
 export function Entrar() {
   const ir = useNavigate()
+  const destino = useLocation().state?.volver ?? '/panel'
   return (
-    <Formulario titulo="Entra a tu estudio" boton="Entrar" listo={() => { ir('/panel'); return null }}
+    <Formulario titulo="Entra a tu estudio" boton="Entrar" listo={() => { ir(destino); return null }}
       enviar={(d, captchaToken) => supabase.auth.signInWithPassword({
         email: texto(d, 'correo'), password: String(d.get('clave')), options: { captchaToken },
       })}
@@ -100,6 +101,10 @@ export function Registro() {
       pie={<p>¿Ya tienes cuenta? <Link className="enlace" to="/entrar">Entra a tu estudio</Link></p>}>
       <Correo />
       <Clave nueva />
+      <p className="text-sm text-gris">
+        Al crear tu cuenta aceptas los <Link className="enlace" to="/terminos" target="_blank">términos</Link> y el{' '}
+        <Link className="enlace" to="/privacidad" target="_blank">aviso de privacidad</Link>.
+      </p>
     </Formulario>
   )
 }

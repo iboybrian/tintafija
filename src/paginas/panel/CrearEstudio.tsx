@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Aviso, Campo } from '../../componentes/ui'
+import { Aviso, Campo, EnlacesLegales } from '../../componentes/ui'
 import { mensajeError, supabase } from '../../lib/supabase'
 
 export const aSlug = (nombre: string) =>
@@ -37,6 +37,7 @@ export function CrearEstudio({ alCrear }: { alCrear: () => void }) {
       </Campo>
       <Aviso>{error}</Aviso>
       <button className="boton">Crear estudio</button>
+      <EnlacesLegales className="enlace text-sm" />
     </form>
   )
 }

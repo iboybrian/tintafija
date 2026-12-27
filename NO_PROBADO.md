@@ -7,7 +7,8 @@ Todo lo automático corre contra Supabase local. Esto queda pendiente.
 - **Envío real por Resend.** En local los correos van al buzón de pruebas. No se ha enviado ninguno con Resend, ni se ha visto si caen en spam.
 - **Turnstile con claves reales.** Las pruebas usan la clave de Cloudflare que siempre aprueba. Falta ver que rechace bots.
 - **Límite de solicitudes por IP.** Usa la cabecera `cf-connecting-ip`. En local la ponen las pruebas; falta confirmar que en Supabase llega con la IP del cliente y que no se puede falsificar.
-- **Cloudflare Pages.** Falta abrir `/estudio-demo` directo en el sitio publicado, y ver que se apliquen las cabeceras de `public/_headers`.
+- **El sitio publicado.** Falta abrir `/estudio-demo` directo, y ver que se apliquen las cabeceras de `vercel.json` o de `public/_headers`.
+- **Google Play.** No se ha empaquetado la app ni se ha enviado a revisión. Los pasos están en [PLAY_STORE.md](PLAY_STORE.md).
 - **Tareas programadas en Supabase en la nube.** En local sí corrieron solas cada minuto.
 - **Los pasos del README.** Se escribieron con la documentación actual, pero nadie los ha seguido todavía.
 
@@ -27,4 +28,4 @@ Todo lo automático corre contra Supabase local. Esto queda pendiente.
 
 ## Fuera del código
 
-- No hay aviso de privacidad ni términos. La app guarda nombre, WhatsApp, correo y fotos, así que conviene que un abogado los redacte antes de abrir el registro.
+- El aviso de privacidad y los términos son un borrador sin revisión legal. Faltan el nombre del responsable y el correo de contacto en `src/lib/legal.ts`.

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { azar, CLAVE, enlaceDe, esperarCorreo, sinDesborde } from '../util'
+import { azar, CLAVE, crearEstudio, enlaceDe, entrar, esperarCorreo, sinDesborde } from '../util'
 
 test('crea cuenta, confirma el correo, crea su estudio y recupera la contraseña', async ({ page }) => {
   const correo = `nuevo-${azar()}@prueba.test`
@@ -36,6 +36,38 @@ test('sin sesión, el panel manda a entrar y una clave mala da un error claro', 
   await expect(page).toHaveURL(/entrar/)
   await page.getByLabel('Correo').fill('nadie@prueba.test')
   await page.getByLabel('Contraseña').fill('no-es-esta')
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page.getByRole('alert')).toContainText('no coinciden')
+})
+
+test('elimina la cuenta desde el panel y desde la web, solo si lo confirma', async ({ page }) => {
+  const e = await crearEstudio()
+  await entrar(page, e.correo)
+  await page.getByRole('link', { name: 'Configuración', exact: true }).click()
+  await page.getByRole('link', { name: 'Eliminar mi cuenta' }).click()
+  await expect(page.getByText(e.correo)).toBeVisible()
+  await page.getByRole('link', { name: 'Volver a mi agenda' }).click()
+  await page.getByRole('button', { name: 'Salir' }).click()
+  await expect(page).toHaveURL(/entrar/)
+
+  await page.goto('/eliminar-cuenta')
+  await page.getByRole('link', { name: 'Entrar a mi cuenta' }).click()
+  await page.getByLabel('Correo').fill(e.correo)
+  await page.getByLabel('Contraseña').fill(CLAVE)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page).toHaveURL(/eliminar-cuenta/)
+  const boton = page.getByRole('button', { name: 'Eliminar mi cuenta y mis datos' })
+  await page.getByLabel('Escribe ELIMINAR').fill('no')
+  await boton.click()
+  await sinDesborde(page)
+  await expect(boton).toBeEnabled() // el navegador no deja enviar
+  await page.getByLabel('Escribe ELIMINAR').fill('eliminar')
+  await boton.click()
+  await expect(page.getByRole('heading', { name: 'Tu cuenta se eliminó' })).toBeVisible()
+
+  await page.goto('/entrar')
+  await page.getByLabel('Correo').fill(e.correo)
+  await page.getByLabel('Contraseña').fill(CLAVE)
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByRole('alert')).toContainText('no coinciden')
 })

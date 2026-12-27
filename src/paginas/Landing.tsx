@@ -1,10 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Mandala } from '../componentes/Mandala'
-import { Etiqueta, Marca } from '../componentes/ui'
-
-// TODO(dueño): define el precio y cambia este texto.
-const PRECIO = '[PRECIO] al mes'
+import { EnlacesLegales, Etiqueta, Marca } from '../componentes/ui'
 
 /** Una cita de muestra: es esténcil punteado hasta que se aprueba el anticipo, y entonces es tinta. */
 function CitaDeMuestra() {
@@ -122,10 +119,10 @@ export function Landing() {
         </section>
 
         <section className="mx-auto grid max-w-6xl gap-4 px-4 py-16 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-24">
-          <h2 className="text-3xl font-bold sm:text-4xl">El dinero nunca pasa por aquí</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">El anticipo nunca pasa por aquí</h2>
           <p className="max-w-prose text-lg">
-            TintaFija no cobra, no recibe y no guarda dinero ni tarjetas. El anticipo va de tu cliente a tu cuenta, como
-            hoy. Lo que cambia es que cada comprobante queda junto a su cita, y ya no lo buscas entre chats.
+            Va de tu cliente a tu cuenta, como hoy. TintaFija no lo recibe, no te cobra comisión y no guarda tarjetas. Lo
+            que cambia es que cada comprobante queda junto a su cita, y ya no lo buscas entre chats.
           </p>
         </section>
       </main>
@@ -133,13 +130,16 @@ export function Landing() {
       <div className="oscuro bg-tinta text-white">
         <section className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-14">
           <div className="grid gap-1">
-            <h2 className="text-3xl font-bold sm:text-4xl">{PRECIO}</h2>
-            <p className="text-white/70">Precio por definir.</p>
+            <h2 className="text-3xl font-bold sm:text-4xl">$19 USD al mes</h2>
+            <p className="text-white/70">Un precio por estudio, con todos tus tatuadores.</p>
           </div>
           <Link to="/registro" className="boton max-sm:w-full">Crear mi estudio</Link>
         </section>
         <footer className="mx-auto max-w-6xl px-4 text-sm text-white/70">
-          <p className="border-t border-white/15 py-6">TintaFija, agenda con anticipo para estudios de tatuajes.</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/15 py-4">
+            <p>TintaFija, agenda con anticipo para estudios de tatuajes.</p>
+            <EnlacesLegales className="underline underline-offset-4 hover:text-white" />
+          </div>
         </footer>
       </div>
     </>

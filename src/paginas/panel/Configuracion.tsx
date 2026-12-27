@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Aviso, Campo } from '../../componentes/ui'
+import { Aviso, Campo, EnlacesLegales } from '../../componentes/ui'
 import { dinero, duracion, nombreDia } from '../../lib/formato'
 import { mensajeError, supabase } from '../../lib/supabase'
 import type { DiaLibre, Horario, Servicio, Tatuador } from '../../lib/tipos'
@@ -294,6 +294,11 @@ export function Configuracion() {
             </Campo>
           </div>
         </Guardar>
+      </section>
+
+      <section className="hoja grid gap-2">
+        <h2>Privacidad y cuenta</h2>
+        <EnlacesLegales />
       </section>
     </div>
   )

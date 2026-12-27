@@ -221,7 +221,10 @@ export function Reservar() {
                 <Campo etiqueta="Correo" ayuda="Ahí te llega el link privado de tu cita.">
                   {(p) => <input {...p} name="correo" type="email" required autoComplete="email" className="entrada" />}
                 </Campo>
-                <p className="text-sm text-gris">Tus datos y fotos solo los ve el estudio. Las fotos se borran 90 días después de la cita.</p>
+                <p className="text-sm text-gris">
+                  Tus datos y fotos son para que el estudio atienda tu cita. Las fotos se borran 90 días después.{' '}
+                  <a className="enlace" href="/privacidad" target="_blank">Aviso de privacidad</a>
+                </p>
               </Seccion>
 
               <Seccion titulo="Política de anticipo">
@@ -253,7 +256,11 @@ export function Reservar() {
           )}
         </form>
       )}
-      <footer className="text-sm text-gris">Reservas con <a className="enlace" href="/">TintaFija</a></footer>
+      <footer className="flex flex-wrap gap-x-4 text-sm text-gris">
+        <span>Reservas con <a className="enlace" href="/">TintaFija</a></span>
+        <a className="enlace" href="/privacidad">Privacidad</a>
+        <a className="enlace" href="/terminos">Términos</a>
+      </footer>
     </main>
   )
 }

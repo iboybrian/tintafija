@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { admin, datosReserva, ipPropia, llamar, ok, sinDesborde, type Estudio } from '../util'
 
-test('la landing cabe en el celular, deja el precio pendiente y lleva al demo', async ({ page }) => {
+test('la landing cabe en el celular, muestra el precio y lleva al demo', async ({ page }) => {
   execFileSync('node', ['scripts/demo.mjs'])
   await ipPropia(page)
   await page.goto('/')
   await sinDesborde(page)
-  await expect(page.getByText('[PRECIO]')).toBeVisible()
+  await expect(page.getByText('$19 USD al mes')).toBeVisible()
   await page.getByRole('button', { name: 'Aprobar comprobante' }).click()
   await expect(page.getByText('Confirmada')).toBeVisible()
   await page.getByRole('link', { name: 'Ver un estudio de ejemplo' }).click()
@@ -29,4 +29,13 @@ test('la landing cabe en el celular, deja el precio pendiente y lleva al demo', 
 test('una dirección que no existe lo dice', async ({ page }) => {
   await page.goto('/no/existe')
   await expect(page.getByRole('alert')).toContainText('no existe')
+})
+
+test('los textos legales se abren sin cuenta y caben en el celular', async ({ page }) => {
+  for (const [enlace, titulo] of [['Aviso de privacidad', 'Aviso de privacidad'], ['Términos', 'Términos de uso'], ['Eliminar mi cuenta', 'Eliminar mi cuenta de TintaFija']]) {
+    await page.goto('/')
+    await page.getByRole('link', { name: enlace }).click()
+    await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible()
+    await sinDesborde(page)
+  }
 })

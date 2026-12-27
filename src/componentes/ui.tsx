@@ -11,6 +11,16 @@ export function Marca() {
   )
 }
 
+export function EnlacesLegales({ className = 'enlace' }: { className?: string }) {
+  return (
+    <span className="inline-flex flex-wrap gap-x-4">
+      {[['/privacidad', 'Aviso de privacidad'], ['/terminos', 'Términos'], ['/eliminar-cuenta', 'Eliminar mi cuenta']].map(([a, nombre]) => (
+        <Link key={a} to={a} className={`inline-flex min-h-11 items-center ${className}`}>{nombre}</Link>
+      ))}
+    </span>
+  )
+}
+
 const ICONOS = {
   agenda: 'M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4',
   mas: 'M12 5v14M5 12h14',

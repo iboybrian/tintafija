@@ -14,6 +14,10 @@ const Registro = lazy(() => cuenta().then((m) => ({ default: m.Registro })))
 const Recuperar = lazy(() => cuenta().then((m) => ({ default: m.Recuperar })))
 const NuevaClave = lazy(() => cuenta().then((m) => ({ default: m.NuevaClave })))
 const Panel = lazy(() => import('./paginas/panel/Panel'))
+const legal = () => import('./paginas/Legal')
+const Privacidad = lazy(() => legal().then((m) => ({ default: m.Privacidad })))
+const Terminos = lazy(() => legal().then((m) => ({ default: m.Terminos })))
+const EliminarCuenta = lazy(() => import('./paginas/EliminarCuenta'))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -25,6 +29,9 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/registro" element={<Registro />} />
           <Route path="/recuperar" element={<Recuperar />} />
           <Route path="/nueva-clave" element={<NuevaClave />} />
+          <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/terminos" element={<Terminos />} />
+          <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
           <Route path="/cita/:token" element={<MiCita />} />
           <Route path="/:slug" element={<Reservar />} />
           <Route path="/panel/*" element={<Panel />} />
