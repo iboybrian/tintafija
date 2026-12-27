@@ -15,3 +15,16 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - El dueño lee sus citas, pero solo las cambia por funciones que validan el estado.
 - Las llaves foráneas incluyen el estudio, así que nadie puede enlazar un tatuador o servicio ajeno.
 - El traslape lo impide una restricción de exclusión de Postgres. Las citas canceladas, vencidas y "no llegó" no ocupan horario.
+
+## Panel
+
+- Cada tatuador tiene un solo rango de horas por día. Para una pausa de almuerzo, crea una cita manual en ese rato.
+- Todos los tatuadores ofrecen todos los servicios.
+- (tú) La duración es fija por servicio y el dueño la ajusta en cada cita.
+- Tatuadores y servicios no se borran: se marcan inactivos, para no perder el historial.
+- Una cita manual queda confirmada, salvo que el dueño marque "Pedir anticipo".
+- El dueño puede marcar el anticipo como recibido sin comprobante en la app, porque algunos clientes lo mandan por WhatsApp.
+- Rechazar un comprobante devuelve la cita a "pendiente", con el motivo y un nuevo plazo.
+- El plazo nunca pasa de la hora de inicio de la cita.
+- La inasistencia se calcula sobre los últimos 90 días: "no llegó" entre "llegó" más "no llegó".
+- "Anticipos aprobados" suma los de las citas de la semana que se está viendo, aunque alguna se haya cancelado después.

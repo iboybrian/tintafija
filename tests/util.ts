@@ -76,3 +76,11 @@ export async function sinDesborde(page: Page) {
   const ancho = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
   expect(ancho[0], `ancho de ${page.url()}`).toBeLessThanOrEqual(ancho[1])
 }
+
+export async function entrar(page: Page, correo: string) {
+  await page.goto('/entrar')
+  await page.getByLabel('Correo').fill(correo)
+  await page.getByLabel('Contraseña').fill(CLAVE)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page.getByRole('link', { name: 'Agenda' })).toBeVisible()
+}

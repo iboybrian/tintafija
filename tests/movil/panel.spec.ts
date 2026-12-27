@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test'
+import { citaManual, crearEstudio, crearUsuario, azar, entrar, fecha, ok, sinDesborde } from '../util'
+
+test('el dueño configura su estudio desde cero en el celular', async ({ page }) => {
+  const { cliente, correo } = await crearUsuario()
+  const slug = `cero-${azar()}`
+  ok(await cliente.from('estudios').insert({ nombre: 'Estudio Cero', slug, whatsapp: '55551234' }).select())
+  await entrar(page, correo)
+  await page.getByRole('link', { name: 'Completar configuración' }).click()
+
+  await page.getByLabel('Nuevo tatuador').fill('Luis Pérez')
+  await page.getByRole('button', { name: 'Agregar tatuador' }).click()
+  await page.getByText('Luis Pérez (sin horario)').click()
+  await page.getByLabel('martes', { exact: true }).check()
+  await page.getByLabel('Entrada martes').fill('09:00')
+  await page.getByLabel('Salida martes').fill('08:00')
+  await page.getByRole('button', { name: 'Guardar tatuador' }).click()
+  await expect(page.getByRole('alert')).toContainText('después')
+  await page.getByLabel('Salida martes').fill('17:00')
+  await page.getByRole('button', { name: 'Guardar tatuador' }).click()
+  await expect(page.getByText('(sin horario)')).toHaveCount(0)
+  await sinDesborde(page)
+
+  await page.getByLabel('Nombre del servicio').fill('Pequeño')
+  await page.getByLabel('Minutos', { exact: true }).fill('90')
+  await page.getByLabel('Anticipo (GTQ)').fill('150')
+  await page.getByRole('button', { name: 'Agregar servicio' }).click()
+  await expect(page.getByText('1 h 30 min')).toBeVisible()
+
+  await page.getByLabel('Desde').fill(fecha(10))
+  await page.getByRole('button', { name: 'Agregar día libre' }).click()
+  await expect(page.getByText('todo el estudio', { exact: false }).first()).toBeVisible()
+
+  await page.getByLabel('Instrucciones de pago').fill('Banco de prueba, cuenta 000')
+  await page.getByLabel('Tu link de pago').fill('https://pagos.prueba.test/x')
+  await page.getByRole('button', { name: 'Guardar pago' }).click()
+  await expect(page.getByText('Guardado.').last()).toBeVisible()
+
+  const horario = ok(await cliente.from('horarios').select())
+  expect(horario).toEqual([expect.objectContaining({ dia_semana: 2, abre: '09:00:00', cierra: '17:00:00' })])
+  expect(ok(await cliente.from('dias_libres').select())).toHaveLength(1)
+  expect(ok(await cliente.from('estudios').select().single()).link_pago).toBe('https://pagos.prueba.test/x')
+
+  await page.getByRole('button', { name: 'Quitar' }).click()
+  await expect(page.getByRole('button', { name: 'Quitar' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Agenda' }).click()
+  await expect(page.getByText('te falta')).toHaveCount(0)
+})
+
+test('crea una cita a mano, avisa si se traslapa, la mueve y la cancela', async ({ page }) => {
+  const e = await crearEstudio()
+  ok(await citaManual(e))
+  await entrar(page, e.correo)
+  await page.getByRole('link', { name: 'Nueva cita' }).click()
+  await page.getByLabel('Servicio').selectOption({ label: 'Mediano' })
+  await expect(page.getByLabel('Duración (minutos)')).toHaveValue('120')
+  await page.getByLabel('Fecha').fill(fecha(5))
+  await page.getByLabel('Hora', { exact: true }).fill('11:00')
+  await page.getByLabel('Nombre del cliente').fill('María José')
+  await page.getByLabel('WhatsApp del cliente').fill('4444 3333')
+  await sinDesborde(page)
+  await page.getByRole('button', { name: 'Crear cita' }).click()
+  await expect(page.getByRole('alert')).toContainText('ya tiene una cita')
+  await page.getByLabel('Hora', { exact: true }).fill('15:00')
+  await page.getByRole('button', { name: 'Crear cita' }).click()
+
+  await expect(page.getByRole('heading', { name: 'María José' })).toBeVisible()
+  await sinDesborde(page)
+  await expect(page.getByRole('link', { name: 'Escribir por WhatsApp' }))
+    .toHaveAttribute('href', /^https:\/\/wa\.me\/50244443333\?text=Hola%2C%20Mar/)
+  await page.getByRole('button', { name: 'Cambiar horario' }).click()
+  await page.getByLabel('Hora', { exact: true }).fill('17:30')
+  await page.getByRole('button', { name: 'Guardar horario' }).click()
+  await expect(page.getByText('5:30')).toBeVisible()
+  await page.getByRole('button', { name: 'Cancelar cita' }).click()
+  await page.getByRole('button', { name: 'Sí, cancelar cita' }).click()
+  await expect(page.getByText('Cancelada', { exact: true })).toBeVisible()
+})
+
+test('la agenda muestra la semana, los anticipos y la inasistencia', async ({ page }) => {
+  const e = await crearEstudio()
+  const id = ok(await citaManual(e, { p_pedir_anticipo: true, p_fecha: fecha(7), p_nombre: 'Con Anticipo' }))
+  ok(await citaManual(e, { p_pedir_anticipo: true, p_fecha: fecha(7), p_hora: '14:00', p_nombre: 'Sin Anticipo' }))
+  await e.cliente.rpc('aprobar_anticipo', { p_cita: id })
+  for (const [hora, estado] of [['08:00', 'llego'], ['10:00', 'llego'], ['12:00', 'llego'], ['14:00', 'no_llego']]) {
+    const pasada = ok(await citaManual(e, { p_fecha: fecha(-20), p_hora: hora }))
+    expect((await e.cliente.rpc('marcar_cita', { p_cita: pasada, p_estado: estado })).error).toBeNull()
+  }
+  await entrar(page, e.correo)
+  await expect(page.getByText('25 %')).toBeVisible()
+  await page.getByRole('button', { name: 'Siguiente' }).click()
+  await expect(page.getByText('Con Anticipo')).toBeVisible()
+  await expect(page.getByText('Sin Anticipo')).toBeVisible()
+  await expect(page.getByText(/Q\s?200\.00/)).toBeVisible()
+  await sinDesborde(page)
+  await page.screenshot({ path: 'test-results/agenda.png', fullPage: true })
+})

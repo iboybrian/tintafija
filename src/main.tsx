@@ -16,7 +16,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/registro" element={<Registro />} />
           <Route path="/recuperar" element={<Recuperar />} />
           <Route path="/nueva-clave" element={<NuevaClave />} />
-          <Route path="/panel" element={<Panel />} />
+          <Route path="/panel/*" element={<Panel />} />
         </Routes>
       </Suspense>
     </BrowserRouter>
