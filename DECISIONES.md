@@ -37,3 +37,12 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - Fotos: JPG, PNG o WebP de hasta 8 MB. El servidor revisa los primeros bytes, no el nombre del archivo.
 - El celular achica las fotos a 1800 px antes de subirlas. Así pesan menos y pierden los datos de ubicación.
 - Se guarda una copia de la política de anticipo que aceptó cada cliente, por si el dueño la cambia después.
+
+## Anticipos, correos y recordatorios
+
+- El cliente puede reemplazar su comprobante mientras está en revisión. Máximo 10 por cita. También acepta PDF.
+- Los correos pasan por una cola y salen cada minuto. Si uno falla, se reintenta con esperas cada vez más largas, hasta 9 veces en unas 17 horas.
+- Un recordatorio no se manda si la cita se confirmó dentro de esa ventana. Por ejemplo, confirmar a 30 horas no dispara el de 48.
+- Se agregaron dos correos que no pediste: cuando el dueño cancela y cuando cambia el horario. Sin ellos el cliente llegaría a una cita que ya no existe.
+- No hay correo cuando el horario se libera por falta de anticipo. El link privado sí lo muestra.
+- (tú) Fotos y comprobantes se borran 90 días después de la fecha de la cita. La cita se conserva.

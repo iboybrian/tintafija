@@ -124,6 +124,22 @@ async function reservar(req: Request, ip: string) {
   return { token }
 }
 
+async function subirComprobante(req: Request, token: string, ip: string) {
+  await limitar(`comprobante:${ip}`, 20, 3600)
+  const d = await formulario(req)
+  const archivo = d.get('archivo')
+  if (!(archivo instanceof File) || !archivo.size) throw new Falla(400, 'Elige la foto o el PDF de tu comprobante.')
+  await verificarPersona(d.get('turnstile'), ip)
+  const { data: c, error: e1 } = await db.from('citas').select('estudio_id').eq('token', token).maybeSingle()
+  revisar(e1)
+  if (!c) throw new Falla(404, 'No encontramos esta cita. Revisa el link que te llegó por correo.')
+  const path = await guardarArchivo(archivo, c.estudio_id, { pdf: true })
+  const { error } = await db.rpc('registrar_comprobante', { p_token: token, p_path: path })
+  if (error) await db.storage.from('privado').remove([path])
+  revisar(error)
+  return { ok: true }
+}
+
 async function cita(token: string) {
   const { data, error } = await db.from('citas')
     .select(`estado, inicio, fin, vence_en, motivo_rechazo, anticipo, cliente_nombre, tatuadores(nombre), servicios(nombre),
@@ -138,7 +154,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS })
   try {
     const url = new URL(req.url)
-    const [ruta, id] = url.pathname.replace(/^.*?\/publico\/?/, '').split('/')
+    const [ruta, id, accion] = url.pathname.replace(/^.*?\/publico\/?/, '').split('/')
     const ip = ipDe(req)
     const pide = `${req.method} ${ruta}`
 
@@ -147,6 +163,7 @@ Deno.serve(async (req) => {
     if (pide === 'GET estudios' && id) return json(await estudio(id))
     if (pide === 'GET horarios') return json(await horarios(url.searchParams))
     if (ruta === 'citas' && !UUID.test(id ?? '')) throw new Falla(404, 'No encontramos esta cita. Revisa el link que te llegó por correo.')
+    if (pide === 'POST citas' && accion === 'comprobante') return json(await subirComprobante(req, id, ip), 201)
     if (pide === 'GET citas') return json(await cita(id))
     throw new Falla(404, 'No existe.')
   } catch (e) {

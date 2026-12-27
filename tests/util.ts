@@ -132,3 +132,9 @@ export async function tocar(boton: Locator) {
   await boton.page().waitForTimeout(200)
   await boton.click()
 }
+
+/** Corre ya la tarea de cada minuto. La prueba de punta a punta sí espera una vez a la tarea programada real. */
+export const cadaMinuto = async () => expect((await admin.rpc('cada_minuto')).error).toBeNull()
+
+export const subirComprobante = (token: string, archivo: Blob = new Blob([PNG], { type: 'image/png' })) =>
+  llamar(`citas/${token}/comprobante`, { archivo, turnstile: TURNSTILE })

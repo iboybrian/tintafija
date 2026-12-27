@@ -1,8 +1,47 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { Aviso, Cargando, Etiqueta } from '../componentes/ui'
+import { Turnstile } from '../componentes/Turnstile'
+import { Aviso, Campo, Cargando, Etiqueta } from '../componentes/ui'
 import { dinero, fechaHora, linkWhatsapp } from '../lib/formato'
-import { pedir, type CitaPublica } from '../lib/publico'
+import { achicar, pedir, type CitaPublica } from '../lib/publico'
+
+function Subir({ token, otro, alSubir }: { token: string; otro: boolean; alSubir: () => Promise<void> }) {
+  const [captcha, setCaptcha] = useState('')
+  const [intento, setIntento] = useState(0)
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState('')
+
+  async function enviar(ev: FormEvent<HTMLFormElement>) {
+    ev.preventDefault()
+    const form = ev.currentTarget
+    const archivo = new FormData(form).get('archivo') as File
+    setOcupado(true)
+    setError('')
+    try {
+      const d = new FormData()
+      d.set('archivo', await achicar(archivo), 'comprobante')
+      d.set('turnstile', captcha)
+      await pedir(`citas/${token}/comprobante`, d)
+      form.reset()
+      await alSubir()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+    setCaptcha('')
+    setIntento((n) => n + 1)
+    setOcupado(false)
+  }
+  return (
+    <form onSubmit={enviar} className="grid gap-4 border-t border-linea pt-4">
+      <Campo etiqueta={otro ? 'Subir otro comprobante' : 'Tu comprobante'} ayuda="Foto, captura de pantalla o PDF de hasta 8 MB.">
+        {(p) => <input {...p} name="archivo" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="entrada" />}
+      </Campo>
+      <Turnstile key={intento} onToken={setCaptcha} />
+      <Aviso>{error}</Aviso>
+      <button className="boton" disabled={ocupado || !captcha}>{ocupado ? 'Subiendo…' : 'Subir comprobante'}</button>
+    </form>
+  )
+}
 
 export function MiCita() {
   const { token } = useParams()
@@ -51,6 +90,7 @@ export function MiCita() {
               <p className="text-sm text-gris">El pago va directo al estudio. TintaFija no cobra ni guarda tu dinero.</p>
             </>
           )}
+          <Subir token={token!} otro={estado === 'en_revision'} alSubir={cargar} />
         </section>
       )}
       <a className="boton-linea" target="_blank" rel="noreferrer"
