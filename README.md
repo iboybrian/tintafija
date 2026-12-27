@@ -40,14 +40,14 @@ Hazlos en este orden, porque cada uno usa datos del anterior. Ten a mano un arch
 
 ### 2. Supabase
 
-1. Crea un proyecto en [Supabase](https://supabase.com/dashboard), región `us-east-1`. El plan gratis permite 2 proyectos activos por persona, contando todas tus organizaciones. Guarda la contraseña de la base de datos.
+1. El proyecto ya existe: [uwezrbkmjcncfismgmor](https://supabase.com/dashboard/project/uwezrbkmjcncfismgmor). Ten a mano la contraseña de su base de datos.
 2. En **Settings > API Keys**, copia la *Publishable key* y la *Secret key*. La secreta nunca va en el sitio ni en el código.
-3. Sube la base de datos. `TU_REF` es el código que aparece en la URL del proyecto:
+3. Sube la base de datos. El código es el del proyecto en la nube:
 
    ```powershell
    npx supabase login
-   npx supabase link --project-ref TU_REF
-   npx supabase db push
+   npx supabase link --project-ref uwezrbkmjcncfismgmor
+   npx supabase db push --remote
    ```
 
 No uses `supabase config push`: la configuración del repositorio es para desarrollo y pondría claves de prueba en producción.
@@ -91,7 +91,7 @@ No uses `supabase config push`: la configuración del repositorio es para desarr
 4. En **SQL Editor**, guarda la dirección y el mismo secreto en Vault. Sin esto no sale ningún correo:
 
    ```sql
-   select vault.create_secret('https://TU_REF.supabase.co', 'project_url');
+   select vault.create_secret('https://uwezrbkmjcncfismgmor.supabase.co', 'project_url');
    select vault.create_secret('EL_MISMO_TAREAS_SECRET', 'tareas_secret');
    ```
 
@@ -110,7 +110,7 @@ No uses `supabase config push`: la configuración del repositorio es para desarr
 
    | Nombre | Valor |
    | --- | --- |
-   | `VITE_SUPABASE_URL` | `https://TU_REF.supabase.co` |
+   | `VITE_SUPABASE_URL` | `https://uwezrbkmjcncfismgmor.supabase.co` |
    | `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key de Supabase |
    | `VITE_TURNSTILE_SITE_KEY` | Site key de Turnstile |
    | `NODE_VERSION` | `24` |
@@ -125,7 +125,7 @@ No uses `supabase config push`: la configuración del repositorio es para desarr
 3. Crea el estudio de ejemplo en producción. Guarda la contraseña que muestra:
 
    ```powershell
-   $env:VITE_SUPABASE_URL="https://TU_REF.supabase.co"; $env:SUPABASE_SECRET_KEY="TU_SECRET_KEY"; npm run demo
+   $env:VITE_SUPABASE_URL="https://uwezrbkmjcncfismgmor.supabase.co"; $env:SUPABASE_SECRET_KEY="TU_SECRET_KEY"; npm run demo
    ```
 
    Cierra esa ventana al terminar. Si no, `npm run demo` seguiría apuntando a producción. Volver a correrlo solo actualiza las citas de ejemplo.
