@@ -33,20 +33,14 @@ npm test
 
 Hazlos en este orden, porque cada uno usa datos del anterior. Ten a mano un archivo privado para ir guardando claves. El sitio va en `tintafija.kodyai.cloud`.
 
-### 1. Elegir dónde se publica el sitio
+### 1. Cuentas y DNS
 
-| Opción | Costo | Qué ya está hecho |
-| --- | --- | --- |
-| Vercel Pro | $20 al mes | El proyecto `tintafija` y el subdominio. Falta el DNS |
-| Cloudflare Pages | $0 | La configuración en el repositorio. Falta crear el proyecto |
-
-El plan gratis de Vercel no sirve para esto: sus [términos](https://vercel.com/legal/terms) solo permiten uso personal o no comercial, y TintaFija cobra una mensualidad.
-
-El DNS de `kodyai.cloud` está en Hostinger. No cambies sus servidores DNS ni los registros que ya existen: ahí viven otros sitios.
+1. Crea una cuenta gratis en [Cloudflare](https://dash.cloudflare.com). Ahí van el sitio y la protección contra bots.
+2. El DNS de `kodyai.cloud` se queda en Hostinger. No cambies sus servidores DNS ni los registros que ya existen: ahí viven otros sitios.
 
 ### 2. Supabase
 
-1. Crea un proyecto en [Supabase](https://supabase.com/dashboard). Guarda la contraseña de la base de datos.
+1. Crea un proyecto en [Supabase](https://supabase.com/dashboard), región `us-east-1`. El plan gratis permite 2 proyectos activos por persona, contando todas tus organizaciones. Guarda la contraseña de la base de datos.
 2. En **Settings > API Keys**, copia la *Publishable key* y la *Secret key*. La secreta nunca va en el sitio ni en el código.
 3. Sube la base de datos. `TU_REF` es el código que aparece en la URL del proyecto:
 
@@ -66,7 +60,7 @@ No uses `supabase config push`: la configuración del repositorio es para desarr
 
 ### 4. Turnstile (protección contra bots)
 
-1. Crea una cuenta en [Cloudflare](https://dash.cloudflare.com). En **Turnstile**, crea un widget en modo *Managed*.
+1. En Cloudflare > **Turnstile**, crea un widget en modo *Managed*.
 2. Agrega como hostname `tintafija.kodyai.cloud`.
 3. Guarda la *Site key* y la *Secret key*.
 
@@ -107,39 +101,22 @@ No uses `supabase config push`: la configuración del repositorio es para desarr
 8. En **Authentication > Attack Protection**, activa CAPTCHA, elige Turnstile y pega la Secret key.
 9. En **Authentication > Sign In / Providers**, confirma que *Confirm email* esté activo y pon 8 como largo mínimo de contraseña.
 
-### 6. Publicar el sitio
-
-En las dos opciones, el sitio necesita estas variables de entorno:
-
-| Nombre | Valor |
-| --- | --- |
-| `VITE_SUPABASE_URL` | `https://TU_REF.supabase.co` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key de Supabase |
-| `VITE_TURNSTILE_SITE_KEY` | Site key de Turnstile |
-
-**Con Vercel Pro**
-
-1. Pasa tu equipo al plan Pro.
-2. En el proyecto `tintafija` > **Settings > Environment Variables**, agrega las tres variables.
-3. En Hostinger, agrega este registro DNS: tipo `CNAME`, nombre `tintafija`, destino `bb5593982028489f.vercel-dns-017.com`.
-4. Publica desde esta carpeta, o conecta un repositorio privado de GitHub en **Settings > Git**:
-
-   ```powershell
-   npx vercel link      # elige el proyecto tintafija
-   npx vercel --prod
-   ```
-
-Las rutas y cabeceras están en [vercel.json](vercel.json).
-
-**Con Cloudflare Pages**
+### 6. Publicar en Cloudflare Pages
 
 1. Sube este repositorio a GitHub, en privado.
-2. En Cloudflare > **Workers & Pages**, crea un proyecto de *Pages* conectado al repositorio.
-3. Comando de build: `npm run build`. Carpeta de salida: `dist`. Agrega las tres variables, más `NODE_VERSION` con valor `24`.
-4. Cuando publique, abre **Custom domains** y agrega `tintafija.kodyai.cloud`.
-5. En Hostinger, agrega un registro `CNAME` con nombre `tintafija` y el destino `.pages.dev` que te muestra Cloudflare.
+2. En Cloudflare > **Workers & Pages**, crea un proyecto de *Pages* conectado al repositorio, con nombre `tintafija`.
+3. Comando de build: `npm run build`. Carpeta de salida: `dist`.
+4. Agrega estas variables de entorno:
 
-Las cabeceras están en [public/_headers](public/_headers).
+   | Nombre | Valor |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | `https://TU_REF.supabase.co` |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key de Supabase |
+   | `VITE_TURNSTILE_SITE_KEY` | Site key de Turnstile |
+   | `NODE_VERSION` | `24` |
+
+5. Cuando publique, abre **Custom domains** y agrega `tintafija.kodyai.cloud`. Hazlo antes del siguiente paso: [al revés, el dominio da error 522](https://developers.cloudflare.com/pages/configuration/custom-domains/).
+6. En Hostinger > **Dominios** > `kodyai.cloud` > **DNS**, agrega un registro `CNAME` con nombre `tintafija` y el destino `.pages.dev` que te muestra Cloudflare.
 
 ### 7. Textos legales y estudio de ejemplo
 
@@ -168,11 +145,10 @@ Revisado el 27 de diciembre de 2026 en las páginas oficiales. Precios en dólar
 | --- | --- | --- | --- |
 | [Supabase](https://supabase.com/pricing) | $0 | 500 MB de base de datos, 1 GB de archivos, 5 GB de tráfico, 500,000 llamadas a funciones, 50,000 usuarios activos, 2 proyectos. Sin respaldos. Se pausa tras 1 semana sin actividad | Pro, desde $25: 8 GB de base de datos, 100 GB de archivos, respaldos de 7 días y sin pausas |
 | [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/) | $0 | 500 builds al mes, uno a la vez | No lo necesitas |
-| [Vercel](https://vercel.com/pricing) | No permite uso comercial | | Pro, $20 |
 | [Turnstile](https://developers.cloudflare.com/turnstile/plans/) | $0 | 20 widgets | No lo necesitas |
 | [Resend](https://resend.com/pricing) | $0 | 100 correos al día, 3,000 al mes, 3 dominios | Pro, $20: 50,000 al mes, sin límite diario |
 
-**Total para empezar:** $0 al mes con Cloudflare Pages, o $20 con Vercel Pro. Ya tienes el dominio.
+**Total para empezar:** $0 al mes. Ya tienes el dominio.
 
 Qué se acaba primero:
 

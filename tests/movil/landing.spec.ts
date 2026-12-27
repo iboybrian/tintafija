@@ -8,6 +8,12 @@ test('la landing cabe en el celular, muestra el precio y lleva al demo', async (
   await page.goto('/')
   await sinDesborde(page)
   await expect(page.getByText('$19 USD al mes')).toBeVisible()
+  const fotos = page.locator('img[src^="/fotos/"]')
+  await expect(fotos).toHaveCount(8)
+  for (const foto of await fotos.all()) {
+    await foto.scrollIntoViewIfNeeded()
+    await expect(foto).toHaveJSProperty('naturalWidth', 560)
+  }
   await page.getByRole('button', { name: 'Aprobar comprobante' }).click()
   await expect(page.getByText('Confirmada')).toBeVisible()
   await page.getByRole('link', { name: 'Ver un estudio de ejemplo' }).click()

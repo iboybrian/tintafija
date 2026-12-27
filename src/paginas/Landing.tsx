@@ -59,6 +59,18 @@ const PASOS: { titulo: string; texto: string; muestra: ReactNode }[] = [
   },
 ]
 
+// Fotos de Unsplash, recortadas. Su licencia permite uso comercial: https://unsplash.com/license
+const FOTOS = [
+  { de: 'flores', estilo: 'Flores', alt: 'Peonías en blanco y negro en un antebrazo', autor: 'Eduardo Vaccari', id: 'pIltvcnqsfU' },
+  { de: 'leon', estilo: 'Realismo', alt: 'León realista en un antebrazo', autor: 'Najib Kalil', id: 'sDXjyJqT_Yo' },
+  { de: 'letras', estilo: 'Letras', alt: 'Frase en letra cursiva junto al codo', autor: 'Agathe Lov', id: 'JPl0GPNoeoM' },
+  { de: 'calavera', estilo: 'Tradicional', alt: 'Calavera de estilo tradicional en un brazo', autor: 'Luis Villasmil', id: 'Y6TOX6LnIGs' },
+  { de: 'mariposa', estilo: 'Mariposas', alt: 'Mariposa en la parte alta de la espalda', autor: 'Yan Bi', id: 'VgGLXRen1hI' },
+  { de: 'rosa', estilo: 'Rosas', alt: 'Rosa de línea fina en el dorso de una mano', autor: 'Khachik Simonian', id: '8ih9K9-R7qE' },
+  { de: 'coordenadas', estilo: 'Minimalista', alt: 'Coordenadas pequeñas en un antebrazo', autor: 'Cody Black', id: 'bL5j2vSSLA8' },
+  { de: 'maquina', estilo: 'Línea', alt: 'Manos con guantes tatuando el contorno de un diseño', autor: 'Collins Lesulie', id: 'PWK6CeCJtJw' },
+]
+
 export function Landing() {
   return (
     <>
@@ -86,6 +98,26 @@ export function Landing() {
       </div>
 
       <main>
+        <section className="oscuro bg-tinta text-white">
+          <div className="mx-auto max-w-6xl px-4 pb-16 lg:pb-24">
+            <h2 className="mb-8 text-3xl font-bold sm:text-4xl">Del primer minimalista a la manga completa</h2>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-x-4">
+              {FOTOS.map(({ de, estilo, alt }) => (
+                <li key={de} className="grid gap-2">
+                  <img src={`/fotos/${de}.jpg`} alt={alt} width={560} height={700} loading="lazy" className="h-auto w-full rounded-xl" />
+                  <p className="font-medium">{estilo}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 text-sm text-white/70">
+              Fotos de referencia, no son trabajos hechos con TintaFija. En Unsplash:{' '}
+              {FOTOS.map(({ autor, id }, n) => (
+                <span key={id}>{n > 0 && ', '}<a className="underline underline-offset-4 hover:text-white" href={`https://unsplash.com/photos/${id}`} target="_blank" rel="noreferrer">{autor}</a></span>
+              ))}.
+            </p>
+          </div>
+        </section>
+
         <section className="mx-auto max-w-6xl px-4 py-16 lg:py-24">
           <h2 className="mb-10 text-3xl font-bold sm:text-4xl">De la bio a la camilla</h2>
           <ol className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">

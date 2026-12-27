@@ -56,6 +56,7 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - El dorado no se lee como texto sobre blanco. Los enlaces usan un bronce oscuro.
 - En toda la app, línea punteada es "pendiente" y relleno es "confirmada".
 - Las imágenes de `public/capturas` son del estudio de ejemplo. Si cambian esas pantallas, hay que tomarlas de nuevo.
+- (tú) La landing muestra 8 fotos de estilos comunes. Son de Unsplash, sin rostros reconocibles, con crédito y con la aclaración de que no son trabajos hechos con TintaFija.
 - El estudio de ejemplo no acepta reservas, para no guardar datos de curiosos.
 - `npm run demo` solo toca el estudio marcado como demo.
 - La página de reservas no descarga la librería de Supabase, para que cargue rápido con datos móviles.
@@ -63,7 +64,7 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 ## Precio, textos legales y Google Play
 
 - (tú) $19 USD al mes. Se muestra como precio por estudio, no por tatuador. La app todavía no cobra la mensualidad.
-- (tú) Dominio `tintafija.kodyai.cloud`.
+- (tú) Dominio `tintafija.kodyai.cloud`, publicado en Cloudflare Pages. El plan gratis de Vercel no permite uso comercial.
 - El dueño elimina su cuenta en `/eliminar-cuenta`, desde el panel o la web. Google Play pide las dos vías. Debe escribir "ELIMINAR".
 - El borrado es inmediato y total: estudio, citas, fotos y comprobantes. No hay periodo de gracia, para no guardar datos que alguien pidió borrar.
 - Al eliminar la cuenta no se avisa a los clientes con cita. La página le pide al dueño cancelarlas antes.
