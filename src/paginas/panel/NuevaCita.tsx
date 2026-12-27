@@ -60,7 +60,7 @@ export function NuevaCita() {
         {(p) => <textarea {...p} name="descripcion" maxLength={1000} rows={3} className="entrada" />}
       </Campo>
       <label className="flex items-start gap-3">
-        <input type="checkbox" name="anticipo" className="mt-1 size-5 accent-violeta" />
+        <input type="checkbox" name="anticipo" className="mt-1 size-5" />
         <span>
           Pedir anticipo{elegido && ` de ${dinero(elegido.anticipo, estudio.moneda)}`}
           <span className="block text-sm text-gris">

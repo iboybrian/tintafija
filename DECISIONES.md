@@ -49,7 +49,13 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 
 ## Diseño, landing y demo
 
-- (tú) Identidad propia: violeta de papel de esténcil, amarillo de su hoja trasera y letra gótica para títulos. En toda la app, línea punteada es "pendiente" y relleno es "confirmada".
+- (tú) Negro, dorado y grises claros, tomados de los colores de la plantilla Tattoo Nation Kenya. No se copió su código, sus fotos ni sus dibujos.
+- (tú) Las pantallas del cliente siguen el orden de una app de reservas de salón: tarjetas, fichas y barra fija abajo. La plantilla elegida, Salon & Spa Booking, cuesta $24 y no se compró: las pantallas son propias.
+- (tú) El panel usa el estilo de shadcn/ui en botones, tarjetas, etiquetas y campos, escrito con las clases de `src/index.css`, sin instalar sus componentes.
+- El formulario de la reserva aparece al elegir la hora, para que el inicio sea corto.
+- El dorado no se lee como texto sobre blanco. Los enlaces usan un bronce oscuro.
+- En toda la app, línea punteada es "pendiente" y relleno es "confirmada".
+- Las imágenes de `public/capturas` son del estudio de ejemplo. Si cambian esas pantallas, hay que tomarlas de nuevo.
 - El estudio de ejemplo no acepta reservas, para no guardar datos de curiosos.
 - `npm run demo` solo toca el estudio marcado como demo.
 - La página de reservas no descarga la librería de Supabase, para que cargue rápido con datos móviles.

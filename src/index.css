@@ -1,38 +1,47 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/archivo';
-@import '@fontsource-variable/grenze-gotisch';
+@import '@fontsource-variable/archivo/wght.css';
 
-/* Violeta de papel hectográfico (el del esténcil), amarillo de su hoja trasera y verde de jabón. */
+/* Negro de tinta y dorado. El dorado no se lee como texto sobre blanco: para eso está el bronce. */
 @theme {
-  --color-tinta: #241651;
-  --color-violeta: #4b2bb8;
-  --color-calco: #efedf8;
-  --color-linea: #cbc4e6;
-  --color-gris: #5e5778;
-  --color-carbon: #f6c90e;
+  --color-tinta: #0e0e10;
+  --color-oro: #d4af37;
+  --color-bronce: #6f5408;
+  --color-fondo: #f4f5f6;
+  --color-linea: #dfe1e5;
+  --color-borde: #8a8d96;
+  --color-gris: #595c66;
   --color-jabon: #1c7148;
   --color-alerta: #b0281e;
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
-  --font-letra: 'Grenze Gotisch Variable', serif;
 }
 
 @layer base {
+  html {
+    /* Deja lugar a la barra fija de abajo cuando el navegador lleva a un campo. */
+    scroll-padding-block: 1rem 8rem;
+  }
   body {
-    @apply bg-calco font-sans text-tinta antialiased;
+    @apply bg-fondo font-sans text-tinta antialiased;
   }
   h1 {
-    @apply text-2xl font-semibold text-balance;
+    @apply text-2xl font-bold tracking-tight text-balance;
   }
   h2 {
-    @apply text-lg font-semibold text-balance;
+    @apply text-lg font-semibold tracking-tight text-balance;
   }
   :focus-visible {
-    outline: 3px solid var(--color-violeta);
+    outline: 3px solid var(--color-tinta);
     outline-offset: 2px;
+  }
+  .oscuro :focus-visible {
+    outline-color: var(--color-oro);
   }
   button:not(:disabled),
   summary {
     cursor: pointer;
+  }
+  [type='checkbox'] {
+    accent-color: var(--color-tinta);
   }
   @media (prefers-reduced-motion: reduce) {
     * {
@@ -45,18 +54,46 @@
 @layer components {
   /* 16px mínimo: con menos, iPhone hace zoom al enfocar. */
   .entrada {
-    @apply block min-h-11 w-full rounded-md border border-gris bg-white px-3 py-2 text-base text-tinta;
+    @apply block min-h-12 w-full rounded-xl border border-borde bg-white px-3.5 py-2.5 text-base text-tinta;
+  }
+  [type='file'].entrada {
+    @apply file:mr-3 file:rounded-md file:bg-fondo file:px-3 file:py-1 file:font-medium;
+  }
+  .boton,
+  .boton-linea,
+  .boton-peligro {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-5 py-2 text-center font-semibold transition-colors disabled:opacity-50;
   }
   .boton {
-    @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-violeta bg-violeta px-4 py-2 text-center font-semibold text-white hover:border-tinta hover:bg-tinta disabled:opacity-50;
+    @apply border-oro bg-oro text-tinta not-disabled:hover:border-tinta not-disabled:hover:bg-tinta not-disabled:hover:text-white;
+  }
+  .oscuro .boton {
+    @apply not-disabled:hover:border-white not-disabled:hover:bg-white not-disabled:hover:text-tinta;
   }
   .boton-linea {
-    @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-violeta px-4 py-2 text-center font-semibold text-violeta hover:bg-white disabled:opacity-50;
+    @apply border-borde bg-white text-tinta not-disabled:hover:bg-fondo;
+  }
+  .oscuro .boton-linea {
+    @apply border-white/40 bg-transparent text-white not-disabled:hover:bg-white/10;
+  }
+  .boton-peligro {
+    @apply border-alerta bg-alerta text-white;
   }
   .enlace {
-    @apply font-semibold text-violeta underline underline-offset-4;
+    @apply font-medium text-bronce underline underline-offset-4;
   }
   .hoja {
-    @apply rounded-lg bg-white p-4 sm:p-6;
+    @apply rounded-2xl bg-white p-4 sm:p-6;
+  }
+
+  /* El panel usa las medidas de shadcn/ui: esquinas cortas, borde fino y controles de 36 px con ratón. */
+  .panel .hoja {
+    @apply rounded-xl border border-linea shadow-xs;
+  }
+  .panel .entrada {
+    @apply min-h-11 rounded-md px-3 py-2 shadow-xs lg:min-h-9 lg:py-1.5 lg:text-sm;
+  }
+  .panel :is(.boton, .boton-linea, .boton-peligro) {
+    @apply min-h-11 rounded-md px-4 text-sm font-medium shadow-xs lg:min-h-9 lg:py-1.5;
   }
 }

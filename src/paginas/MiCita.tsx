@@ -58,15 +58,15 @@ export function MiCita() {
   const estado = vencida ? 'vencida' : c.estado
 
   return (
-    <main className="mx-auto grid max-w-lg gap-6 px-4 pt-8 pb-16">
+    <main className="mx-auto grid max-w-lg gap-4 px-4 pt-6 pb-16">
       <header className="grid gap-2">
-        <h1 className="font-letra text-5xl leading-none wrap-anywhere">{e.nombre}</h1>
-        <p className="wrap-anywhere">Cita de {c.cliente_nombre}</p>
+        <h1 className="text-3xl leading-tight wrap-anywhere">{e.nombre}</h1>
+        <p className="text-gris wrap-anywhere">Cita de {c.cliente_nombre}</p>
       </header>
       <section className="hoja grid gap-3">
         <div><Etiqueta estado={estado} /></div>
-        <p className="text-lg font-semibold first-letter:uppercase">{cuando}</p>
-        <p>{c.servicios.nombre} con {c.tatuadores.nombre}</p>
+        <p className="text-2xl leading-tight font-bold tracking-tight first-letter:uppercase">{cuando}</p>
+        <p className="font-medium">{c.servicios.nombre} con {c.tatuadores.nombre}</p>
         {estado === 'pendiente' && <p>Envía el anticipo y sube tu comprobante antes del {fechaHora(c.vence_en!, e.zona_horaria)}. Si no, el horario se libera.</p>}
         {estado === 'en_revision' && <p>Recibimos tu comprobante. Tu horario sigue apartado y te avisamos por correo cuando el estudio lo revise.</p>}
         {estado === 'confirmada' && <p>Tu cita está confirmada. Te enviamos recordatorios por correo si diste uno.</p>}
@@ -80,12 +80,12 @@ export function MiCita() {
           {estado === 'pendiente' && (
             <>
               {c.motivo_rechazo && (
-                <div className="rounded-md bg-carbon p-3">
+                <div className="rounded-xl bg-oro p-3">
                   <p className="font-semibold">El estudio no aprobó tu comprobante</p>
                   <p className="whitespace-pre-wrap wrap-anywhere">{c.motivo_rechazo}</p>
                 </div>
               )}
-              <p className="whitespace-pre-wrap wrap-anywhere">{e.instrucciones_pago || 'Escríbele al estudio por WhatsApp para saber cómo pagar.'}</p>
+              <p className="rounded-xl bg-fondo p-3 font-medium whitespace-pre-wrap wrap-anywhere">{e.instrucciones_pago || 'Escríbele al estudio por WhatsApp para saber cómo pagar.'}</p>
               {e.link_pago && <a className="boton-linea" href={e.link_pago} target="_blank" rel="noreferrer">Abrir link de pago del estudio</a>}
               <p className="text-sm text-gris">El pago va directo al estudio. TintaFija no cobra ni guarda tu dinero.</p>
             </>

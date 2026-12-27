@@ -80,7 +80,7 @@ export function Cita() {
           <h1 className="wrap-anywhere">{cita.cliente_nombre}</h1>
           <Etiqueta estado={estado} />
         </div>
-        <p className="font-medium first-letter:uppercase">{fechaHora(cita.inicio, zona)} ({duracion(minutos(cita))})</p>
+        <p className="text-lg leading-snug font-semibold first-letter:uppercase">{fechaHora(cita.inicio, zona)} ({duracion(minutos(cita))})</p>
         <p>
           {servicios.find((s) => s.id === cita.servicio_id)?.nombre} con {tatuadores.find((t) => t.id === cita.tatuador_id)?.nombre}
         </p>
@@ -126,7 +126,7 @@ export function Cita() {
             <Campo etiqueta="Motivo del rechazo" ayuda={`El cliente lo recibe por correo y tiene ${estudio.horas_bloqueo} horas para corregir.`}>
               {(p) => <textarea {...p} name="motivo" required maxLength={500} rows={3} autoFocus className="entrada" />}
             </Campo>
-            <button className="boton" disabled={ocupado}>Rechazar comprobante</button>
+            <button className="boton-peligro" disabled={ocupado}>Rechazar comprobante</button>
           </form>
         )}
         {abierto === 'mover' && cuando && (
@@ -144,7 +144,7 @@ export function Cita() {
           <div className="grid gap-3 border-t border-linea pt-4">
             <p>El horario queda libre y {cita.cliente_correo ? 'el cliente recibe un correo' : 'tú le avisas al cliente'}. No se puede deshacer.</p>
             <div className="flex flex-wrap gap-2">
-              <button className="boton" disabled={ocupado} onClick={() => accion('marcar_cita', { p_estado: 'cancelada' })}>Sí, cancelar cita</button>
+              <button className="boton-peligro" disabled={ocupado} onClick={() => accion('marcar_cita', { p_estado: 'cancelada' })}>Sí, cancelar cita</button>
               <button className="boton-linea" onClick={() => setAbierto(undefined)}>Mantener cita</button>
             </div>
           </div>

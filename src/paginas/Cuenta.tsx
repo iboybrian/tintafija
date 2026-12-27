@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { Mandala } from '../componentes/Mandala'
 import { Turnstile } from '../componentes/Turnstile'
 import { Aviso, Campo, Marca } from '../componentes/ui'
 import { mensajeError, supabase } from '../lib/supabase'
@@ -35,20 +36,25 @@ function Formulario({ titulo, boton, captcha = true, enviar, listo, children, pi
   }
 
   return (
-    <main className="mx-auto grid max-w-md gap-6 px-4 py-8">
-      <Marca />
-      <div className="hoja grid gap-4">
-        <h1>{titulo}</h1>
-        {fin ?? (
-          <form onSubmit={alEnviar} className="grid gap-4">
-            {children}
-            {captcha && <Turnstile key={intento} onToken={setToken} />}
-            <Aviso>{error}</Aviso>
-            <button className="boton" disabled={ocupado || (captcha && !token)}>{boton}</button>
-          </form>
-        )}
+    <main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
+      <div className="oscuro relative overflow-hidden bg-tinta px-4 py-3 text-white lg:p-8">
+        <Marca />
+        <Mandala fija className="absolute -right-24 -bottom-40 w-80 lg:top-1/2 lg:right-1/2 lg:bottom-auto lg:w-[34rem] lg:translate-x-1/2 lg:-translate-y-1/2" />
       </div>
-      {pie}
+      <div className="mx-auto grid w-full max-w-md content-start gap-6 px-4 py-8 lg:content-center">
+        <div className="hoja grid gap-4">
+          <h1>{titulo}</h1>
+          {fin ?? (
+            <form onSubmit={alEnviar} className="grid gap-4">
+              {children}
+              {captcha && <Turnstile key={intento} onToken={setToken} />}
+              <Aviso>{error}</Aviso>
+              <button className="boton" disabled={ocupado || (captcha && !token)}>{boton}</button>
+            </form>
+          )}
+        </div>
+        {pie}
+      </div>
     </main>
   )
 }

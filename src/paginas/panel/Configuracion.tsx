@@ -77,7 +77,7 @@ function FichaTatuador({ t, horarios, recargar }: { t: Tatuador; horarios: Horar
               return (
                 <div key={dia} className="group grid grid-cols-2 items-center gap-2 sm:grid-cols-[9rem_1fr_1fr]">
                   <label className="col-span-2 flex min-h-11 items-center gap-3 sm:col-span-1">
-                    <input type="checkbox" name={`d${dia}`} defaultChecked={!!h} className="size-5 accent-violeta" />
+                    <input type="checkbox" name={`d${dia}`} defaultChecked={!!h} className="size-5" />
                     <span className="inline-block first-letter:uppercase">{nombre}</span>
                   </label>
                   <input type="time" name={`a${dia}`} aria-label={`Entrada ${nombre}`} required
@@ -89,7 +89,7 @@ function FichaTatuador({ t, horarios, recargar }: { t: Tatuador; horarios: Horar
             })}
           </fieldset>
           <label className="flex items-center gap-3">
-            <input type="checkbox" name="activo" defaultChecked={t.activo} className="size-5 accent-violeta" /> Recibe reservas
+            <input type="checkbox" name="activo" defaultChecked={t.activo} className="size-5" /> Recibe reservas
           </label>
         </Guardar>
       </div>
@@ -179,7 +179,7 @@ export function Configuracion() {
                 supabase.from('servicios').update({ ...datosServicio(d), activo: d.has('activo') }).eq('id', s.id))}>
                 <CamposServicio s={s} moneda={e.moneda} />
                 <label className="flex items-center gap-3">
-                  <input type="checkbox" name="activo" defaultChecked={s.activo} className="size-5 accent-violeta" /> Se puede reservar
+                  <input type="checkbox" name="activo" defaultChecked={s.activo} className="size-5" /> Se puede reservar
                 </label>
               </Guardar>
             </div>

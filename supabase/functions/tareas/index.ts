@@ -51,10 +51,10 @@ function redactar(c: Correo) {
   return {
     asunto,
     text: [...parrafos, ...(boton ? [`${boton[0]}: ${boton[1]}`] : []), ...contacto].join('\n\n'),
-    html: `<div lang="es" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#241651;max-width:520px">
+    html: `<div lang="es" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#0e0e10;max-width:520px">
 ${parrafos.map((p) => `<p>${escapar(p)}</p>`).join('\n')}
-${boton ? `<p><a href="${boton[1]}" style="display:inline-block;background:#4b2bb8;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:bold">${boton[0]}</a></p>` : ''}
-${contacto.length ? `<p>¿Dudas? <a href="https://wa.me/${c.estudio_whatsapp}" style="color:#4b2bb8">Escribe al estudio por WhatsApp</a></p>` : ''}
+${boton ? `<p><a href="${boton[1]}" style="display:inline-block;background:#d4af37;color:#0e0e10;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:bold">${boton[0]}</a></p>` : ''}
+${contacto.length ? `<p>¿Dudas? <a href="https://wa.me/${c.estudio_whatsapp}" style="color:#6f5408">Escribe al estudio por WhatsApp</a></p>` : ''}
 </div>`,
   }
 }

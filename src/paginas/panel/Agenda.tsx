@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Aviso, Cargando, ESTADOS, Etiqueta } from '../../componentes/ui'
+import { Aviso, Cargando, Etiqueta, Icono } from '../../componentes/ui'
 import { diaLocal, dinero, fechaHora, hora, lunesDe, nombreDia, sumarDias } from '../../lib/formato'
 import { mensajeError, supabase } from '../../lib/supabase'
 import type { Cita } from '../../lib/tipos'
@@ -62,29 +62,35 @@ export function Agenda() {
   return (
     <>
       {datos.porRevisar.length > 0 && (
-        <section className="grid gap-3 rounded-lg border-2 border-carbon bg-white p-4">
+        <section className="hoja grid gap-2">
           <h2>Comprobantes por revisar ({datos.porRevisar.length})</h2>
-          <ul className="grid gap-2">
+          <ul className="divide-y divide-linea">
             {datos.porRevisar.map((c) => (
               <li key={c.id}>
-                <Link to={`/panel/cita/${c.id}`} className="enlace">{c.cliente_nombre}</Link>
-                <span className="block text-sm text-gris">{fechaHora(c.inicio, zona)}, {dinero(c.anticipo, estudio.moneda)}</span>
+                <Link to={`/panel/cita/${c.id}`} className="-mx-2 flex items-center gap-3 rounded-md px-2 py-3 hover:bg-fondo">
+                  <Etiqueta estado={c.estado} />
+                  <span className="mr-auto wrap-anywhere">
+                    <span className="block font-medium">{c.cliente_nombre}</span>
+                    <span className="block text-sm text-gris">{fechaHora(c.inicio, zona)}, {dinero(c.anticipo, estudio.moneda)}</span>
+                  </span>
+                  <Icono de="despues" />
+                </Link>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section aria-label="Resumen" className="hoja">
-        <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-3">
+      <section aria-label="Resumen">
+        <dl className="grid gap-3 sm:grid-cols-3">
           {[
             ['Citas de la semana', activas.length],
             ['Anticipos aprobados de la semana', dinero(aprobado, estudio.moneda)],
             ['Inasistencia, últimos 90 días', asistencias ? `${Math.round((datos.faltaron / asistencias) * 100)} %` : 'Sin datos aún'],
           ].map(([t, v]) => (
-            <div key={t} className="flex items-baseline justify-between gap-3 sm:block">
-              <dt className="text-gris">{t}</dt>
-              <dd className="font-semibold whitespace-nowrap sm:text-xl">{v}</dd>
+            <div key={t} className="hoja flex items-center justify-between gap-3 max-sm:py-3 sm:block">
+              <dt className="text-sm text-gris">{t}</dt>
+              <dd className="text-lg font-bold tracking-tight whitespace-nowrap tabular-nums sm:mt-1 sm:text-2xl">{v}</dd>
             </div>
           ))}
         </dl>
@@ -95,9 +101,9 @@ export function Agenda() {
           <h2 className="mr-auto w-full sm:w-auto">
             {nombreDia(dias[0], { day: 'numeric', month: 'long' })} al {nombreDia(dias[6], { day: 'numeric', month: 'long' })}
           </h2>
-          <button className="boton-linea" onClick={() => cambiar('semana', sumarDias(lunes, -7))}>Anterior</button>
+          <button className="boton-linea" aria-label="Anterior" onClick={() => cambiar('semana', sumarDias(lunes, -7))}><Icono de="antes" /></button>
           <button className="boton-linea" onClick={() => cambiar('semana', '')}>Hoy</button>
-          <button className="boton-linea" onClick={() => cambiar('semana', sumarDias(lunes, 7))}>Siguiente</button>
+          <button className="boton-linea" aria-label="Siguiente" onClick={() => cambiar('semana', sumarDias(lunes, 7))}><Icono de="despues" /></button>
           {tatuadores.length > 1 && (
             <select aria-label="Tatuador" className="entrada sm:w-auto" value={tatuador} onChange={(e) => cambiar('tatuador', e.target.value)}>
               <option value="">Todos los tatuadores</option>
@@ -105,22 +111,25 @@ export function Agenda() {
             </select>
           )}
         </div>
-        <ol className="grid items-start gap-3 lg:grid-cols-7">
+        {visibles.length === 0 && <p className="hoja text-gris lg:hidden">Sin citas esta semana.</p>}
+        <ol className="grid items-start gap-4 lg:grid-cols-7 lg:gap-2">
           {dias.map((dia) => {
             const citas = visibles.filter((c) => diaLocal(c.inicio, zona) === dia)
             return (
-              <li key={dia} className="grid gap-2">
-                <h3 className={`border-b-2 pb-1 font-semibold first-letter:uppercase ${dia === hoy ? 'border-violeta text-violeta' : 'border-linea'}`}>
+              <li key={dia} className={`grid gap-2 ${citas.length ? '' : 'max-lg:hidden'}`}>
+                <h3 className={`border-b-2 pb-1 text-sm font-semibold first-letter:uppercase ${dia === hoy ? 'border-oro' : 'border-linea'}`}>
                   {nombreDia(dia, { weekday: 'long', day: 'numeric' })}{dia === hoy && ' (hoy)'}
                 </h3>
                 {citas.length === 0 && <p className="text-sm text-gris">Sin citas</p>}
                 {citas.map((c) => (
                   <Link key={c.id} to={`/panel/cita/${c.id}`}
-                    className={`grid gap-0.5 rounded-md border-2 p-2 wrap-anywhere ${ESTADOS[c.estado].clase}`}>
-                    <span className="font-semibold">{hora(c.inicio, zona)}</span>
-                    <span>{c.cliente_nombre}</span>
-                    <span className="text-sm">{servicio(c.servicio_id)} con {nombre(c.tatuador_id)}</span>
-                    <span className="text-sm">{ESTADOS[c.estado].nombre}</span>
+                    className={`grid gap-1 rounded-lg border bg-white p-3 shadow-xs wrap-anywhere hover:border-tinta lg:p-2 ${c.estado === 'pendiente' ? 'border-dashed border-borde' : 'border-linea'}`}>
+                    <span className="flex flex-wrap items-center justify-between gap-1">
+                      <span className="text-sm font-semibold">{hora(c.inicio, zona)}</span>
+                      <Etiqueta estado={c.estado} />
+                    </span>
+                    <span className="font-medium">{c.cliente_nombre}</span>
+                    <span className="text-sm text-gris">{servicio(c.servicio_id)} con {nombre(c.tatuador_id)}</span>
                   </Link>
                 ))}
               </li>
