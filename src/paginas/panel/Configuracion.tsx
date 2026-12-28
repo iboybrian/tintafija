@@ -3,7 +3,7 @@ import { Aviso, Campo, EnlacesLegales } from '../../componentes/ui'
 import { dinero, duracion, nombreDia } from '../../lib/formato'
 import { quitarLogo, subirLogo, urlLogo } from '../../lib/logo'
 import { mensajeError, supabase } from '../../lib/supabase'
-import type { DiaLibre, Horario, Servicio, Tatuador } from '../../lib/tipos'
+import type { DiaLibre, Horario, MetodoPago, Servicio, Tatuador } from '../../lib/tipos'
 import { usarPanel } from './contexto'
 
 type R = PromiseLike<{ error: { code?: string; message: string } | null }>
@@ -121,8 +121,35 @@ const datosServicio = (d: FormData) => ({
   nombre: texto(d, 'nombre'), duracion_min: Number(d.get('duracion')), anticipo: Number(d.get('anticipo')),
 })
 
+function CamposMetodo({ m }: { m?: MetodoPago }) {
+  return (
+    <>
+      <Campo etiqueta="Nombre del método" ayuda="Por ejemplo: Transferencia Banco Industrial, Tigo Money o Tarjeta.">
+        {(p) => <input {...p} name="nombre" required minLength={2} maxLength={60} defaultValue={m?.nombre} className="entrada" />}
+      </Campo>
+      <Campo etiqueta="Número de cuenta, teléfono o correo" ayuda="El cliente lo copia con un toque. Nunca pongas claves ni el número de tu tarjeta.">
+        {(p) => <input {...p} name="cuenta" maxLength={80} defaultValue={m?.cuenta ?? ''} className="entrada" />}
+      </Campo>
+      <Campo etiqueta="A nombre de">
+        {(p) => <input {...p} name="titular" maxLength={120} defaultValue={m?.titular ?? ''} className="entrada" />}
+      </Campo>
+      <Campo etiqueta="Detalles" ayuda="Por ejemplo: cuenta monetaria en quetzales.">
+        {(p) => <input {...p} name="detalle" maxLength={300} defaultValue={m?.detalle ?? ''} className="entrada" />}
+      </Campo>
+      <Campo etiqueta="Link de pago" ayuda="Si cobras con un link de tu banco, Recurrente, PayPal u otro.">
+        {(p) => <input {...p} name="link" type="url" pattern="https://.*" title="Debe empezar con https://" maxLength={500}
+          placeholder="https://" defaultValue={m?.link ?? ''} className="entrada" />}
+      </Campo>
+    </>
+  )
+}
+const datosMetodo = (d: FormData) => ({
+  nombre: texto(d, 'nombre'), cuenta: texto(d, 'cuenta') || null, titular: texto(d, 'titular') || null,
+  detalle: texto(d, 'detalle') || null, link: texto(d, 'link') || null,
+})
+
 export function Configuracion() {
-  const { estudio: e, tatuadores, servicios, recargar } = usarPanel()
+  const { estudio: e, tatuadores, servicios, metodos, recargar } = usarPanel()
   const [horarios, setHorarios] = useState<Horario[]>()
   const [libres, setLibres] = useState<DiaLibre[]>([])
   const [error, setError] = useState('')
@@ -145,6 +172,13 @@ export function Configuracion() {
     const { error } = await r
     if (!error) await todo()
     return { error }
+  }
+  const guardarMetodo = (guardar: (datos: ReturnType<typeof datosMetodo>) => R) => async (d: FormData) => {
+    const datos = datosMetodo(d)
+    if (!datos.cuenta && !datos.detalle && !datos.link) {
+      return { error: { code: 'P0001', message: 'Agrega un número de cuenta, un detalle o un link.' } }
+    }
+    return luego(guardar(datos))
   }
 
   return (
@@ -237,18 +271,45 @@ export function Configuracion() {
         </Guardar>
       </section>
 
+      <section className="hoja grid gap-2">
+        <h2>Métodos de pago</h2>
+        <p className="text-sm text-gris">Tu cliente los ve al reservar, paga por su cuenta y sube el comprobante. El dinero va directo a ti: TintaFija nunca lo recibe.</p>
+        {metodos.map((m) => (
+          <details key={m.id} className="border-t border-linea py-3">
+            <summary className="wrap-anywhere">
+              <span className="font-semibold">{m.nombre}</span>
+              <span className="text-gris"> {m.cuenta ?? m.link ?? m.detalle}</span>
+            </summary>
+            <div className="grid gap-2 pt-4">
+              <Guardar boton="Guardar método" guardar={guardarMetodo((datos) => supabase.from('metodos_pago').update(datos).eq('id', m.id))}>
+                <CamposMetodo m={m} />
+              </Guardar>
+              <button className="enlace min-h-11 justify-self-start" onClick={async () => {
+                const { error } = await luego(supabase.from('metodos_pago').delete().eq('id', m.id))
+                setError(error ? mensajeError(error) : '')
+              }}>Quitar método</button>
+            </div>
+          </details>
+        ))}
+        <details className="border-t border-linea py-3" open={metodos.length === 0}>
+          <summary className="enlace">Agregar método de pago</summary>
+          <div className="pt-4">
+            <Guardar boton="Agregar método" limpiar
+              guardar={guardarMetodo((datos) => supabase.from('metodos_pago').insert({ estudio_id: e.id, ...datos }))}>
+              <CamposMetodo />
+            </Guardar>
+          </div>
+        </details>
+      </section>
+
       <section className="hoja grid gap-4">
-        <h2>Anticipo y pago</h2>
-        <Guardar boton="Guardar pago" guardar={(d) => luego(supabase.from('estudios').update({
-          instrucciones_pago: texto(d, 'instrucciones'), link_pago: texto(d, 'link') || null,
+        <h2>Anticipo</h2>
+        <Guardar boton="Guardar anticipo" guardar={(d) => luego(supabase.from('estudios').update({
+          instrucciones_pago: texto(d, 'instrucciones'),
           politica_anticipo: texto(d, 'politica'), horas_bloqueo: Number(d.get('horas')),
         }).eq('id', e.id))}>
-          <Campo etiqueta="Instrucciones de pago" ayuda="Banco, tipo y número de cuenta, y nombre. TintaFija nunca recibe el dinero.">
-            {(p) => <textarea {...p} name="instrucciones" rows={5} maxLength={2000} defaultValue={e.instrucciones_pago} className="entrada" />}
-          </Campo>
-          <Campo etiqueta="Tu link de pago (opcional)">
-            {(p) => <input {...p} name="link" type="url" pattern="https://.*" title="Debe empezar con https://" maxLength={500}
-              placeholder="https://" defaultValue={e.link_pago ?? ''} className="entrada" />}
+          <Campo etiqueta="Indicaciones para pagar (opcional)" ayuda="Salen debajo de tus métodos de pago. Por ejemplo: escribe tu nombre en la descripción.">
+            {(p) => <textarea {...p} name="instrucciones" rows={3} maxLength={2000} defaultValue={e.instrucciones_pago} className="entrada" />}
           </Campo>
           <Campo etiqueta="Política de anticipo" ayuda="El cliente debe aceptarla para reservar.">
             {(p) => <textarea {...p} name="politica" required minLength={10} maxLength={2000} rows={4} defaultValue={e.politica_anticipo} className="entrada" />}

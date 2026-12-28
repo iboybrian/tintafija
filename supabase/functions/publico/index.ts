@@ -7,6 +7,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 }
 const MAX_BYTES = 8 * 1024 * 1024
+const MAX_FOTOS = 4 // igual que en la tabla citas y en Reservar.tsx
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
 class Falla extends Error {
@@ -66,8 +67,8 @@ async function guardarArchivo(archivo: File, estudio: string, { pdf }: { pdf: bo
   return path
 }
 
-async function formulario(req: Request) {
-  if (Number(req.headers.get('content-length')) > MAX_BYTES + 100_000) throw new Falla(413, 'El archivo pesa más de 8 MB.')
+async function formulario(req: Request, archivos = 1) {
+  if (Number(req.headers.get('content-length')) > archivos * MAX_BYTES + 100_000) throw new Falla(413, 'Cada archivo puede pesar hasta 8 MB.')
   try {
     return await req.formData()
   } catch {
@@ -98,12 +99,14 @@ async function horarios(q: URLSearchParams) {
 
 async function reservar(req: Request, ip: string) {
   await limitar(`reservar:${ip}`, 10, 3600)
-  const d = await formulario(req)
+  const d = await formulario(req, MAX_FOTOS)
   const campo = (c: string) => { const v = d.get(c); return typeof v === 'string' ? v : '' }
   if (![campo('tatuador'), campo('servicio')].every((v) => UUID.test(v)) || isNaN(Date.parse(campo('inicio')))) {
     throw new Falla(400, 'Elige tatuador, servicio y horario.')
   }
   if (!campo('correo').trim()) throw new Falla(400, 'Escribe tu correo.')
+  const fotos = d.getAll('foto').filter((f): f is File => f instanceof File && f.size > 0)
+  if (fotos.length > MAX_FOTOS) throw new Falla(400, `Sube hasta ${MAX_FOTOS} fotos.`)
   await verificarPersona(d.get('turnstile'), ip)
 
   const { data: e, error: e1 } = await db.from('estudios').select('id, es_demo').eq('slug', campo('estudio')).maybeSingle()
@@ -111,17 +114,21 @@ async function reservar(req: Request, ip: string) {
   if (!e) throw new Falla(404, 'No encontramos este estudio. Revisa el link.')
   if (e.es_demo) throw new Falla(403, 'Este es un estudio de ejemplo y no recibe reservas.')
 
-  const foto = d.get('foto')
-  const path = foto instanceof File && foto.size > 0 ? await guardarArchivo(foto, e.id, { pdf: false }) : null
-  const { data: token, error } = await db.rpc('reservar', {
-    p_estudio: e.id, p_tatuador: campo('tatuador'), p_servicio: campo('servicio'), p_inicio: campo('inicio'),
-    p_nombre: campo('nombre'), p_whatsapp: campo('whatsapp'), p_correo: campo('correo'),
-    p_zona: campo('zona'), p_tamano: campo('tamano'), p_descripcion: campo('descripcion'), p_foto_path: path,
-    p_mayor_edad: campo('mayor') === 'si', p_acepta_politica: campo('politica') === 'si',
-  })
-  if (error && path) await db.storage.from('privado').remove([path])
-  revisar(error)
-  return { token }
+  const paths: string[] = []
+  try {
+    for (const f of fotos) paths.push(await guardarArchivo(f, e.id, { pdf: false }))
+    const { data: token, error } = await db.rpc('reservar', {
+      p_estudio: e.id, p_tatuador: campo('tatuador'), p_servicio: campo('servicio'), p_inicio: campo('inicio'),
+      p_nombre: campo('nombre'), p_whatsapp: campo('whatsapp'), p_correo: campo('correo'),
+      p_zona: campo('zona'), p_tamano: campo('tamano'), p_descripcion: campo('descripcion'), p_fotos: paths,
+      p_mayor_edad: campo('mayor') === 'si', p_acepta_politica: campo('politica') === 'si',
+    })
+    revisar(error)
+    return { token }
+  } catch (err) {
+    if (paths.length) await db.storage.from('privado').remove(paths)
+    throw err
+  }
 }
 
 async function subirComprobante(req: Request, token: string, ip: string) {
@@ -143,8 +150,9 @@ async function subirComprobante(req: Request, token: string, ip: string) {
 async function cita(token: string) {
   const { data, error } = await db.from('citas')
     .select(`estado, inicio, fin, vence_en, motivo_rechazo, anticipo, cliente_nombre, tatuadores(nombre), servicios(nombre),
-      estudios(nombre, slug, whatsapp, zona_horaria, moneda, instrucciones_pago, link_pago)`)
-    .eq('token', token).maybeSingle()
+      estudios(nombre, slug, whatsapp, zona_horaria, moneda, instrucciones_pago,
+        metodos_pago(id, nombre, cuenta, titular, detalle, link))`)
+    .eq('token', token).order('creado_en', { referencedTable: 'estudios.metodos_pago' }).maybeSingle()
   revisar(error)
   if (!data) throw new Falla(404, 'No encontramos esta cita. Revisa el link que te llegó por correo.')
   return data

@@ -1,9 +1,31 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { Turnstile } from '../componentes/Turnstile'
-import { Aviso, Campo, Cargando, Etiqueta } from '../componentes/ui'
+import { Aviso, Campo, Cargando, Etiqueta, Icono } from '../componentes/ui'
 import { dinero, fechaHora, linkWhatsapp } from '../lib/formato'
 import { achicar, pedir, type CitaPublica } from '../lib/publico'
+import type { MetodoPago } from '../lib/tipos'
+
+function Metodo({ m }: { m: MetodoPago }) {
+  const [copiado, setCopiado] = useState(false)
+  return (
+    <li className="grid gap-2 rounded-xl bg-fondo p-3 wrap-anywhere">
+      <p className="font-semibold">{m.nombre}</p>
+      {m.cuenta && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-lg font-semibold">{m.cuenta}</span>
+          <button type="button" className="boton-linea" aria-label={`Copiar ${m.cuenta}`}
+            onClick={() => navigator.clipboard.writeText(m.cuenta!).then(() => setCopiado(true))}>
+            <Icono de="copiar" /><span aria-live="polite">{copiado ? 'Copiado' : 'Copiar'}</span>
+          </button>
+        </div>
+      )}
+      {m.titular && <p>A nombre de {m.titular}</p>}
+      {m.detalle && <p>{m.detalle}</p>}
+      {m.link && <a className="boton-linea" href={m.link} target="_blank" rel="noreferrer">Abrir link de pago</a>}
+    </li>
+  )
+}
 
 function Subir({ token, otro, alSubir }: { token: string; otro: boolean; alSubir: () => Promise<void> }) {
   const [captcha, setCaptcha] = useState('')
@@ -32,7 +54,7 @@ function Subir({ token, otro, alSubir }: { token: string; otro: boolean; alSubir
     setOcupado(false)
   }
   return (
-    <form onSubmit={enviar} className="grid gap-4 border-t border-linea pt-4">
+    <form onSubmit={enviar} className="grid gap-4">
       <Campo etiqueta={otro ? 'Subir otro comprobante' : 'Tu comprobante'} ayuda="Foto, captura de pantalla o PDF de hasta 8 MB.">
         {(p) => <input {...p} name="archivo" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="entrada" />}
       </Campo>
@@ -85,9 +107,13 @@ export function MiCita() {
                   <p className="whitespace-pre-wrap wrap-anywhere">{c.motivo_rechazo}</p>
                 </div>
               )}
-              <p className="rounded-xl bg-fondo p-3 font-medium whitespace-pre-wrap wrap-anywhere">{e.instrucciones_pago || 'Escríbele al estudio por WhatsApp para saber cómo pagar.'}</p>
-              {e.link_pago && <a className="boton-linea" href={e.link_pago} target="_blank" rel="noreferrer">Abrir link de pago del estudio</a>}
+              <h3 className="font-semibold">1. Paga {dinero(c.anticipo, e.moneda)}{e.metodos_pago.length > 1 && ' con el método que prefieras'}</h3>
+              {e.metodos_pago.length > 0 && <ul className="grid gap-2">{e.metodos_pago.map((m) => <Metodo key={m.id} m={m} />)}</ul>}
+              {(e.instrucciones_pago || !e.metodos_pago.length) && (
+                <p className="rounded-xl bg-fondo p-3 font-medium whitespace-pre-wrap wrap-anywhere">{e.instrucciones_pago || 'Escríbele al estudio por WhatsApp para saber cómo pagar.'}</p>
+              )}
               <p className="text-sm text-gris">El pago va directo al estudio. TintaFija no cobra ni guarda tu dinero.</p>
+              <h3 className="border-t border-linea pt-4 font-semibold">2. Sube tu comprobante</h3>
             </>
           )}
           <Subir token={token!} otro={estado === 'en_revision'} alSubir={cargar} />

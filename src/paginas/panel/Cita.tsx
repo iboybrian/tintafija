@@ -180,7 +180,7 @@ export function Cita() {
               <dd><a className="enlace" href={linkCliente(cita)} target="_blank" rel="noreferrer">{linkCliente(cita)}</a></dd>
             </div>
           </dl>
-          {cita.foto_path && <Archivo path={cita.foto_path} nombre="Foto de referencia" />}
+          {cita.fotos.map((f, n) => <Archivo key={f} path={f} nombre={`Foto de referencia ${n + 1}`} />)}
         </section>
       </div>
     </article>

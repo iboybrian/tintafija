@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { admin, anonimo, azar, crearEstudio, crearUsuario, ok, PNG } from '../util'
 
-const TABLAS = ['estudios', 'tatuadores', 'horarios', 'dias_libres', 'servicios', 'citas', 'comprobantes']
+const TABLAS = ['estudios', 'tatuadores', 'horarios', 'dias_libres', 'servicios', 'citas', 'comprobantes', 'metodos_pago']
 
 async function insertarCita(e: Awaited<ReturnType<typeof crearEstudio>>, desde: string, hasta: string, estado = 'confirmada') {
   return admin.from('citas').insert({
@@ -16,6 +16,7 @@ test('un estudio no puede leer ni tocar los datos de otro', async () => {
   const cita = ok(await insertarCita(b, '2030-03-01T16:00:00Z', '2030-03-01T18:00:00Z'))
   ok(await admin.from('comprobantes').insert({ estudio_id: b.estudio.id, cita_id: cita.id, path: 'x' }).select())
   ok(await admin.from('dias_libres').insert({ estudio_id: b.estudio.id, desde: '2030-01-01', hasta: '2030-01-02' }).select())
+  ok(await b.cliente.from('metodos_pago').insert({ estudio_id: b.estudio.id, nombre: 'Banco', cuenta: '1' }).select())
   const ruta = `${b.estudio.id}/${azar()}.png`
   ok(await admin.storage.from('privado').upload(ruta, new Blob(['x'], { type: 'image/png' }), { contentType: 'image/png' }))
 
@@ -45,6 +46,10 @@ test('un estudio no puede leer ni tocar los datos de otro', async () => {
 
   expect(ok(await a.cliente.from('servicios').update({ anticipo: 0 }).eq('id', b.servicio.id).select())).toHaveLength(0)
   expect((await a.cliente.from('servicios').insert({ estudio_id: b.estudio.id, nombre: 'Robo', duracion_min: 60, anticipo: 1 })).error).not.toBeNull()
+  // Cambiar la cuenta de otro estudio desviaría sus anticipos.
+  expect(ok(await a.cliente.from('metodos_pago').update({ cuenta: '666' }).eq('estudio_id', b.estudio.id).select())).toHaveLength(0)
+  expect(ok(await a.cliente.from('metodos_pago').delete().eq('estudio_id', b.estudio.id).select())).toHaveLength(0)
+  expect((await a.cliente.from('metodos_pago').insert({ estudio_id: b.estudio.id, nombre: 'Robo', cuenta: '666' })).error).not.toBeNull()
   // Ni enlazar un tatuador ajeno a un horario propio.
   expect((await a.cliente.from('horarios').insert(
     { estudio_id: a.estudio.id, tatuador_id: b.tatuador.id, dia_semana: 1, abre: '01:00', cierra: '02:00' })).error).not.toBeNull()

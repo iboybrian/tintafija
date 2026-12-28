@@ -91,9 +91,9 @@ export const PNG = Buffer.from(
 export const ipAlAzar = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`
 
 /** Llama a la API pública como la llamaría un navegador. Cada llamada usa otra IP para no gastar el límite. */
-export async function llamar(ruta: string, datos?: Record<string, string | Blob>, ip = ipAlAzar()) {
+export async function llamar(ruta: string, datos?: Record<string, string | Blob | Blob[]>, ip = ipAlAzar()) {
   const body = datos && new FormData()
-  for (const [k, v] of Object.entries(datos ?? {})) body!.set(k, v)
+  for (const [k, v] of Object.entries(datos ?? {})) for (const x of [v].flat()) body!.append(k, x)
   const r = await fetch(`${FUNCION}/${ruta}`, { method: datos ? 'POST' : 'GET', body, headers: { 'cf-connecting-ip': ip } })
   return { status: r.status, datos: await r.json() }
 }
@@ -101,7 +101,7 @@ export async function llamar(ruta: string, datos?: Record<string, string | Blob>
 export const horariosLibres = async (e: Estudio, dias = 5): Promise<string[]> =>
   (await llamar(`horarios?tatuador=${e.tatuador.id}&servicio=${e.servicio.id}&desde=${fecha(dias)}`)).datos
 
-export const datosReserva = (e: Estudio, inicio: string, cambios: Record<string, string | Blob> = {}) => {
+export const datosReserva = (e: Estudio, inicio: string, cambios: Record<string, string | Blob | Blob[]> = {}) => {
   const quien = azar()
   return {
     estudio: e.estudio.slug, tatuador: e.tatuador.id, servicio: e.servicio.id, inicio, nombre: 'Clienta Prueba',
@@ -111,7 +111,7 @@ export const datosReserva = (e: Estudio, inicio: string, cambios: Record<string,
 }
 
 /** Reserva pública lista: devuelve el token del cliente y la fila de la cita. */
-export async function reservar(e: Estudio, cambios: Record<string, string | Blob> = {}) {
+export async function reservar(e: Estudio, cambios: Record<string, string | Blob | Blob[]> = {}) {
   const [inicio] = await horariosLibres(e)
   const r = await llamar('reservas', datosReserva(e, inicio, cambios))
   expect(r, JSON.stringify(r.datos)).toMatchObject({ status: 201 })

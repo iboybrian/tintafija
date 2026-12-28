@@ -24,19 +24,28 @@ test('los horarios respetan jornada, duración, citas y días libres', async () 
   expect(await horariosLibres(e, 62)).toEqual([])
 })
 
-test('reserva pública: queda pendiente, bloquea el horario y muestra las instrucciones', async () => {
+test('reserva pública: queda pendiente, bloquea el horario y muestra cómo pagar', async () => {
   const e = await crearEstudio()
   await e.cliente.from('estudios').update({ instrucciones_pago: 'Banco X 123' }).eq('id', e.estudio.id)
-  const { token, cita } = await reservar(e, { foto: new Blob([PNG], { type: 'image/png' }) })
+  ok(await e.cliente.from('metodos_pago').insert({ estudio_id: e.estudio.id, nombre: 'Banco Y', cuenta: '456', titular: 'Ana' }).select())
+  for (const malo of [{ nombre: 'Vacío' }, { nombre: 'Link', link: 'javascript:alert(1)' }]) {
+    expect((await e.cliente.from('metodos_pago').insert({ estudio_id: e.estudio.id, ...malo })).error?.code).toBe('23514')
+  }
+  const png = new Blob([PNG], { type: 'image/png' })
+  const { token, cita } = await reservar(e, { foto: [png, png, png, png] })
   expect(cita).toMatchObject({ estado: 'pendiente', origen: 'publica', mayor_edad: true, anticipo: 200 })
   expect(cita.politica_aceptada).toBe(e.estudio.politica_anticipo)
-  expect(cita.foto_path).toMatch(new RegExp(`^${e.estudio.id}/.+\\.png$`))
-  expect((await e.cliente.storage.from('privado').download(cita.foto_path)).error).toBeNull()
-  expect((await anonimo().storage.from('privado').download(cita.foto_path)).error).not.toBeNull()
+  expect(new Set(cita.fotos).size).toBe(4)
+  for (const f of cita.fotos) {
+    expect(f).toMatch(new RegExp(`^${e.estudio.id}/.+\\.png$`))
+    expect((await e.cliente.storage.from('privado').download(f)).error).toBeNull()
+    expect((await anonimo().storage.from('privado').download(f)).error).not.toBeNull()
+  }
   expect((await horariosLibres(e)).map(Date.parse)).not.toContain(Date.parse(cita.inicio))
 
   const vista = (await llamar(`citas/${token}`)).datos
   expect(vista.estudios.instrucciones_pago).toBe('Banco X 123')
+  expect(vista.estudios.metodos_pago).toEqual([expect.objectContaining({ nombre: 'Banco Y', cuenta: '456', titular: 'Ana' })])
   expect(JSON.stringify(vista)).not.toContain(cita.cliente_correo)
 })
 
@@ -72,6 +81,11 @@ test('valida el contenido y el tamaño real de la foto', async () => {
   expect((await llamar('reservas', datosReserva(e, inicio, { foto: falsa }))).status).toBe(415)
   const pdf = new Blob(['%PDF-1.7 x'], { type: 'image/png' })
   expect((await llamar('reservas', datosReserva(e, inicio, { foto: pdf }))).status).toBe(415)
+  const buena = new Blob([PNG], { type: 'image/png' })
+  expect((await llamar('reservas', datosReserva(e, inicio, { foto: Array(5).fill(buena) }))).status).toBe(400)
+  // Si una foto falla, no quedan guardadas las anteriores.
+  expect((await llamar('reservas', datosReserva(e, inicio, { foto: [buena, falsa] }))).status).toBe(415)
+  expect(ok(await admin.storage.from('privado').list(e.estudio.id))).toHaveLength(0)
   const enorme = new Blob([PNG, new Uint8Array(8 * 1024 * 1024)], { type: 'image/png' })
   expect((await llamar('reservas', datosReserva(e, inicio, { foto: enorme }))).status).toBe(413)
 })

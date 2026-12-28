@@ -36,8 +36,8 @@ export function Privacidad() {
 
       <h2>Qué datos guardamos</h2>
       <ul>
-        <li><strong>Dueños de estudio:</strong> correo, contraseña (guardada de forma que nadie puede leerla), nombre, WhatsApp y logo del estudio (el logo es público), nombres de sus tatuadores, horarios, servicios e instrucciones de pago.</li>
-        <li><strong>Clientes que reservan:</strong> nombre, WhatsApp, correo, zona del cuerpo, tamaño e idea del tatuaje, foto de referencia si la suben, comprobante del anticipo y si confirmaron ser mayores de edad.</li>
+        <li><strong>Dueños de estudio:</strong> correo, contraseña (guardada de forma que nadie puede leerla), nombre, WhatsApp y logo del estudio (el logo es público), nombres de sus tatuadores, horarios, servicios y métodos de pago (los ve quien reserva).</li>
+        <li><strong>Clientes que reservan:</strong> nombre, WhatsApp, correo, zona del cuerpo, tamaño e idea del tatuaje, fotos de referencia si las suben, comprobante del anticipo y si confirmaron ser mayores de edad.</li>
         <li><strong>Datos técnicos:</strong> dirección IP y datos del navegador, para iniciar sesión, limitar abusos y distinguir personas de bots.</li>
       </ul>
       <p>

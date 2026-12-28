@@ -30,9 +30,10 @@ test('de punta a punta: crea estudio, reserva, sube comprobante, aprueba y confi
   await dueno.getByLabel('Nombre del servicio').fill('Línea fina')
   await dueno.getByLabel('Anticipo (GTQ)').fill('100')
   await dueno.getByRole('button', { name: 'Agregar servicio' }).click()
-  await dueno.getByLabel('Instrucciones de pago').fill('Transferencia al Banco de Prueba 000-111')
-  await dueno.getByRole('button', { name: 'Guardar pago' }).click()
-  await expect(dueno.getByText('Guardado.').last()).toBeVisible()
+  await dueno.getByLabel('Nombre del método').fill('Banco de Prueba')
+  await dueno.getByLabel('Número de cuenta').fill('000-111')
+  await dueno.getByRole('button', { name: 'Agregar método' }).click()
+  await expect(dueno.getByText('Banco de Prueba 000-111')).toBeVisible()
 
   // La clienta reserva.
   await cliente.goto(`/aguja-${id}`)
@@ -47,7 +48,7 @@ test('de punta a punta: crea estudio, reserva, sube comprobante, aprueba y confi
   await cliente.getByLabel('Acepto la política').check()
   await cliente.getByLabel('Soy mayor de 18').check()
   await tocar(cliente.getByRole('button', { name: 'Reservar cita' }))
-  await expect(cliente.getByText('Banco de Prueba 000-111')).toBeVisible()
+  await expect(cliente.getByText('000-111', { exact: true })).toBeVisible()
 
   // Aquí no se empuja nada: el correo sale por la tarea programada real de la base de datos.
   await cliente.goto(enlaceDe((await esperarCorreo(correoCliente, 'Sube tu comprobante')).HTML))

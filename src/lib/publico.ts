@@ -1,4 +1,4 @@
-import type { Estado, Estudio, Servicio, Tatuador } from './tipos'
+import type { Estado, Estudio, MetodoPago, Servicio, Tatuador } from './tipos'
 
 const BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/publico`
 
@@ -16,7 +16,9 @@ export type CitaPublica = {
   cliente_nombre: string
   tatuadores: { nombre: string }
   servicios: { nombre: string }
-  estudios: Pick<Estudio, 'nombre' | 'slug' | 'whatsapp' | 'zona_horaria' | 'moneda' | 'instrucciones_pago' | 'link_pago'>
+  estudios: Pick<Estudio, 'nombre' | 'slug' | 'whatsapp' | 'zona_horaria' | 'moneda' | 'instrucciones_pago'> & {
+    metodos_pago: MetodoPago[]
+  }
 }
 
 /** Lanza un Error con un mensaje listo para mostrar. */

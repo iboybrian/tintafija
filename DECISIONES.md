@@ -34,12 +34,13 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - Horarios cada 30 minutos, con 3 horas de anticipación mínima y hasta 60 días adelante.
 - Máximo 2 reservas pendientes por persona (mismo WhatsApp o correo) en cada estudio, para que nadie acapare la agenda.
 - Límites por IP: 10 reservas por hora y 120 lecturas por minuto. En redes móviles varias personas comparten IP, por eso no son más bajos.
-- Fotos: JPG, PNG o WebP de hasta 8 MB. El servidor revisa los primeros bytes, no el nombre del archivo.
+- (tú) El cliente sube hasta 4 fotos de referencia. JPG, PNG o WebP de hasta 8 MB cada una. El servidor revisa los primeros bytes, no el nombre del archivo.
 - El celular achica las fotos a 1800 px antes de subirlas. Así pesan menos y pierden los datos de ubicación.
 - Se guarda una copia de la política de anticipo que aceptó cada cliente, por si el dueño la cambia después.
 
 ## Anticipos, correos y recordatorios
 
+- (tú) Cada estudio agrega sus métodos de pago: cuenta para copiar, titular, detalle o link. El cliente los ve apenas reserva, paga por su cuenta y sube el comprobante en la misma página. Primero se aparta el horario y después se paga, para que nadie pague un horario que ya se ocupó.
 - El cliente puede reemplazar su comprobante mientras está en revisión. Máximo 10 por cita. También acepta PDF.
 - Los correos pasan por una cola y salen cada minuto. Si uno falla, se reintenta con esperas cada vez más largas, hasta 9 veces en unas 17 horas.
 - Un recordatorio no se manda si la cita se confirmó dentro de esa ventana. Por ejemplo, confirmar a 30 horas no dispara el de 48.

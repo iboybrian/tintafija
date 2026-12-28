@@ -94,6 +94,40 @@ function Horarios({ estudio, tatuador, servicio, inicio, elegir }: {
   )
 }
 
+const MAX_FOTOS = 4 // igual que en la función publico y en la tabla citas
+
+/** Junta las fotos de varias elecciones: en muchos celulares solo se puede elegir una a la vez. */
+function Fotos({ fotos, cambiar }: { fotos: File[]; cambiar: (fotos: File[]) => void }) {
+  const [vistas, setVistas] = useState<string[]>([])
+  useEffect(() => {
+    const urls = fotos.map((f) => URL.createObjectURL(f))
+    setVistas(urls)
+    return () => urls.forEach((u) => URL.revokeObjectURL(u))
+  }, [fotos])
+  return (
+    <div className="grid gap-3">
+      <Campo etiqueta="Fotos de referencia (opcional)" ayuda={`Hasta ${MAX_FOTOS} imágenes de cómo lo quieres. JPG, PNG o WebP.`}>
+        {(p) => <input {...p} type="file" multiple disabled={fotos.length >= MAX_FOTOS} accept="image/jpeg,image/png,image/webp" className="entrada"
+          onChange={(ev) => {
+            cambiar([...fotos, ...ev.target.files!].slice(0, MAX_FOTOS))
+            ev.target.value = ''
+          }} />}
+      </Campo>
+      {vistas.length > 0 && (
+        <ul className="grid grid-cols-4 gap-2">
+          {vistas.map((v, n) => (
+            <li key={v} className="grid gap-1 text-center text-sm">
+              <img src={v} alt={`Foto de referencia ${n + 1}`} className="aspect-square w-full rounded-lg bg-fondo object-cover" />
+              <button type="button" className="enlace min-h-11" aria-label={`Quitar foto ${n + 1}`}
+                onClick={() => cambiar(fotos.filter((_, i) => i !== n))}>Quitar</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export function Reservar() {
   const { slug } = useParams()
   const ir = useNavigate()
@@ -104,6 +138,7 @@ export function Reservar() {
   const [inicio, setInicio] = useState('')
   const [detalles, setDetalles] = useState(false) // se abre al elegir hora y ya no se cierra, para no perder lo escrito
   const [vuelta, setVuelta] = useState(0) // cambia para recargar horarios y pedir otro Turnstile
+  const [fotos, setFotos] = useState<File[]>([])
   const [token, setToken] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState('')
@@ -128,14 +163,13 @@ export function Reservar() {
     setOcupado(true)
     setError('')
     try {
-      const foto = d.get('foto') as File
-      d.delete('foto')
-      if (foto.size) d.set('foto', await achicar(foto), 'foto')
+      for (const f of fotos) d.append('foto', await achicar(f), 'foto')
       d.set('estudio', e!.slug)
       d.set('inicio', inicio)
       d.set('turnstile', token)
       const r = await pedir<{ token: string }>('reservas', d)
       ir(`/cita/${r.token}`)
+      scrollTo(0, 0)
     } catch (err) {
       setError((err as Error).message)
       setToken('')
@@ -151,7 +185,7 @@ export function Reservar() {
       <header className="relative grid gap-3 overflow-hidden rounded-2xl bg-tinta p-5 pt-32 text-white">
         <Mandala fija className="absolute -top-24 -right-16 w-56" />
         <h1 className="relative text-3xl leading-tight wrap-anywhere">{e.nombre}</h1>
-        <p className="relative">Reserva tu cita. Tu horario queda apartado {e.horas_bloqueo} horas mientras envías el anticipo.</p>
+        <p className="relative">Reserva tu cita. Al terminar ves cómo pagar el anticipo y subes tu comprobante. Tu horario queda apartado {e.horas_bloqueo} horas.</p>
         {e.es_demo && <p className="relative rounded-xl bg-oro p-3 text-sm font-medium text-tinta">Este es un estudio de ejemplo con datos inventados. No recibe reservas.</p>}
       </header>
       {(!e.tatuadores.length || !e.servicios.length) ? <p>Este estudio aún no abre su agenda. Vuelve pronto.</p> : (
@@ -206,9 +240,7 @@ export function Reservar() {
                 <Campo etiqueta="Tu idea">
                   {(p) => <textarea {...p} name="descripcion" required maxLength={1000} rows={4} className="entrada" />}
                 </Campo>
-                <Campo etiqueta="Foto de referencia (opcional)" ayuda="JPG, PNG o WebP.">
-                  {(p) => <input {...p} name="foto" type="file" accept="image/jpeg,image/png,image/webp" className="entrada" />}
-                </Campo>
+                <Fotos fotos={fotos} cambiar={setFotos} />
               </Seccion>
 
               <Seccion titulo="Tus datos">

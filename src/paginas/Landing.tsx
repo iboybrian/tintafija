@@ -31,12 +31,12 @@ const Captura = ({ de, alt }: { de: string; alt: string }) => (
 const PASOS: { titulo: string; texto: string; muestra: ReactNode }[] = [
   {
     titulo: 'Pones tu link en la bio',
-    texto: 'Tus clientes eligen tatuador, servicio y hora desde el celular, sin crear cuenta. Te cuentan la zona, el tamaño y la idea, con foto.',
+    texto: 'Tus clientes eligen tatuador, servicio y hora desde el celular, sin crear cuenta. Te cuentan la zona, el tamaño y la idea, con fotos de referencia.',
     muestra: <Captura de="reserva" alt="Página de reservas con tatuadores, servicios y horarios" />,
   },
   {
     titulo: 'El cliente envía el anticipo',
-    texto: 'Ve tus datos de transferencia o tu link de pago y sube su comprobante. El horario queda apartado 24 horas, o las que tú decidas.',
+    texto: 'Ve tus métodos de pago, paga y sube su comprobante. El horario queda apartado 24 horas, o las que tú decidas.',
     muestra: <Captura de="anticipo" alt="Página de la cita con las instrucciones de pago del estudio" />,
   },
   {

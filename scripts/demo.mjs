@@ -18,9 +18,10 @@ if (!estudio) {
   const { user } = ok(await db.auth.admin.createUser({ email: correo, password: clave, email_confirm: true }))
   estudio = ok(await db.from('estudios').insert({
     dueno_id: user.id, slug: SLUG, nombre: 'La Golondrina (ejemplo)', whatsapp: '50200000000', es_demo: true,
-    instrucciones_pago: 'Datos inventados, no transfieras.\nBanco de Ejemplo, cuenta 000-000000-0, La Golondrina.',
+    instrucciones_pago: 'Datos inventados, no transfieras.',
   }).select().single())
   const base = { estudio_id: estudio.id }
+  ok(await db.from('metodos_pago').insert({ ...base, nombre: 'Banco de Ejemplo', cuenta: '000-000000-0', titular: 'La Golondrina' }))
   const tatuadores = ok(await db.from('tatuadores').insert(['Inés Ficticia', 'Tomás Inventado', 'Rocío de Ejemplo'].map((nombre) => ({ ...base, nombre }))).select())
   ok(await db.from('servicios').insert([
     { ...base, nombre: 'Pequeño (hasta 5 cm)', duracion_min: 60, anticipo: 100 },

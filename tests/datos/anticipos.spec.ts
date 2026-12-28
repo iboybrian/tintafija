@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { admin, cadaMinuto, citaManual, crearEstudio, enlaceDe, esperarCorreo, horariosLibres, ok, reservar, subirComprobante } from '../util'
+import { admin, cadaMinuto, citaManual, crearEstudio, enlaceDe, esperarCorreo, horariosLibres, ok, reservar, subirComprobante, PNG } from '../util'
 
 const TAREAS = `${process.env.VITE_SUPABASE_URL}/functions/v1/tareas`
 const enHoras = (h: number) => new Date(Date.now() + h * 36e5).toISOString()
@@ -93,7 +93,8 @@ test('un correo que falla se reintenta con espera y no se duplica', async () => 
 
 test('las tareas exigen el secreto y borran archivos de hace más de 90 días', async () => {
   const e = await crearEstudio()
-  const { token, cita } = await reservar(e)
+  const foto = new Blob([PNG], { type: 'image/png' })
+  const { token, cita } = await reservar(e, { foto: [foto, foto] })
   await subirComprobante(token)
   const { path } = (await leer(cita.id)).comprobantes[0]
   const pedir = (secreto: string) => fetch(TAREAS, {
@@ -106,6 +107,13 @@ test('las tareas exigen el secreto y borran archivos de hace más de 90 días', 
   expect((await pedir('solo-para-desarrollo-local')).status).toBe(200)
   expect((await admin.storage.from('privado').download(path)).error).not.toBeNull()
   expect((await leer(cita.id)).comprobantes[0].path).toBeNull()
+  expect((await leer(cita.id)).fotos).toEqual([])
+  for (const f of cita.fotos) expect((await admin.storage.from('privado').download(f)).error).not.toBeNull()
+
+  // Un lote puede traer solo algunas fotos de una cita: las otras no se olvidan.
+  await admin.from('citas').update({ fotos: ['a', 'b'] }).eq('id', cita.id)
+  await admin.rpc('olvidar_archivos', { p_paths: ['a'] })
+  expect((await leer(cita.id)).fotos).toEqual(['b'])
 })
 
 test('cancelar y mover avisan al cliente, y quitan recordatorios pendientes', async () => {

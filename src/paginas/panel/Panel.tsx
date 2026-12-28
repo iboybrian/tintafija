@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, Outlet } from 'react-router'
 import { Aviso, Cargando, Icono, Marca } from '../../componentes/ui'
 import { mensajeError, supabase } from '../../lib/supabase'
-import type { Estudio, Servicio, Tatuador } from '../../lib/tipos'
+import type { Estudio, MetodoPago, Servicio, Tatuador } from '../../lib/tipos'
 import { Agenda } from './Agenda'
 import { Cita } from './Cita'
 import { Configuracion } from './Configuracion'
@@ -26,28 +26,30 @@ function LinkReservas({ estudio }: { estudio: Estudio }) {
 
 export default function Panel() {
   const [sesion, setSesion] = useState<Session | null>()
-  const [datos, setDatos] = useState<{ estudio: Estudio | null; tatuadores: Tatuador[]; servicios: Servicio[] }>()
+  const [datos, setDatos] = useState<{ estudio: Estudio | null; tatuadores: Tatuador[]; servicios: Servicio[]; metodos: MetodoPago[] }>()
   const [error, setError] = useState('')
   const usuario = sesion?.user.id
 
   useEffect(() => supabase.auth.onAuthStateChange((_, s) => setSesion(s)).data.subscription.unsubscribe, [])
 
   const recargar = useCallback(async () => {
-    const [e, t, s] = await Promise.all([
+    const [e, t, s, m] = await Promise.all([
       supabase.from('estudios').select().maybeSingle(),
       supabase.from('tatuadores').select().order('creado_en'),
       supabase.from('servicios').select().order('creado_en'),
+      supabase.from('metodos_pago').select().order('creado_en'),
     ])
-    const fallo = e.error ?? t.error ?? s.error
+    const fallo = e.error ?? t.error ?? s.error ?? m.error
     if (fallo) return setError(mensajeError(fallo))
     setError('')
-    setDatos({ estudio: e.data, tatuadores: t.data!, servicios: s.data! })
+    setDatos({ estudio: e.data, tatuadores: t.data!, servicios: s.data!, metodos: m.data! })
   }, [])
   useEffect(() => { if (usuario) recargar() }, [usuario, recargar])
 
   if (sesion === null) return <Navigate to="/entrar" replace />
   const estudio = datos?.estudio
-  const falta = datos && (!datos.tatuadores.some((t) => t.activo) || !datos.servicios.some((s) => s.activo) || !estudio?.instrucciones_pago)
+  const falta = datos && (!datos.tatuadores.some((t) => t.activo) || !datos.servicios.some((s) => s.activo)
+    || !(datos.metodos.length || estudio?.instrucciones_pago))
   const pestana = ({ isActive }: { isActive: boolean }) =>
     `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium lg:min-h-10 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-sm ${
       isActive ? 'text-oro lg:bg-white/10' : 'text-white hover:bg-white/10'}`
@@ -83,7 +85,7 @@ export default function Panel() {
                   <>
                     {falta && (
                       <p className="hoja">
-                        Para recibir reservas te falta agregar tatuadores con horario, servicios o instrucciones de pago.{' '}
+                        Para recibir reservas te falta agregar tatuadores con horario, servicios o métodos de pago.{' '}
                         <Link className="enlace" to="/panel/configuracion">Completar configuración</Link>
                       </p>
                     )}
