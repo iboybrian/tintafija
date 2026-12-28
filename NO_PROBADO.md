@@ -4,13 +4,11 @@ Todo lo automático corre contra Supabase local. Esto queda pendiente.
 
 ## Solo se puede probar en producción
 
-- **Envío real por Resend.** En local los correos van al buzón de pruebas. No se ha enviado ninguno con Resend, ni se ha visto si caen en spam.
+- **Correos en Gmail.** Resend ya entrega los de citas a su dirección de prueba. Falta ver cómo se ven en Gmail y si caen en spam.
 - **Turnstile con claves reales.** Las pruebas usan la clave de Cloudflare que siempre aprueba. Falta ver que rechace bots.
 - **Límite de solicitudes por IP.** Usa la cabecera `cf-connecting-ip`. En local la ponen las pruebas; falta confirmar que en Supabase llega con la IP del cliente y que no se puede falsificar.
-- **El sitio publicado.** Falta abrir `/estudio-demo` directo, y ver que se apliquen las cabeceras de `public/_headers`.
+- **El estudio de ejemplo.** Falta crearlo en producción y abrir `/estudio-demo` directo.
 - **Google Play.** No se ha empaquetado la app ni se ha enviado a revisión. Los pasos están en [PLAY_STORE.md](PLAY_STORE.md).
-- **Correos programados en la nube.** La tarea de cada minuto ya corre en Supabase, pero no envía nada hasta que existan las claves de Resend y los secretos de Vault.
-- **Los pasos del README.** Ya se subieron la base de datos y las funciones. Los demás pasos nadie los ha seguido todavía.
 
 ## Dispositivos
 
@@ -28,4 +26,4 @@ Todo lo automático corre contra Supabase local. Esto queda pendiente.
 
 ## Fuera del código
 
-- El aviso de privacidad y los términos son un borrador sin revisión legal. Faltan el nombre del responsable y el correo de contacto en `src/lib/legal.ts`.
+- El aviso de privacidad y los términos son un borrador sin revisión legal.

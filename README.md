@@ -120,7 +120,7 @@ No uses `supabase config push`: la configuración del repositorio es para desarr
 
 ### 7. Textos legales y estudio de ejemplo
 
-1. Pon tu nombre o empresa y tu correo de contacto en [legal.ts](src/lib/legal.ts). Hazlo antes de publicar: hoy se ven como `[RESPONSABLE]` y `[CORREO DE CONTACTO]`.
+1. El responsable y el correo de contacto están en [legal.ts](src/lib/legal.ts). Si los cambias, usa los mismos en Google Play.
 2. Pídele a un abogado que revise el aviso y los términos en [Legal.tsx](src/paginas/Legal.tsx). Son un borrador.
 3. Crea el estudio de ejemplo en producción. Guarda la contraseña que muestra:
 

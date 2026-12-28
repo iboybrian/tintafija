@@ -1,5 +1,5 @@
-// TODO(dueño): pon tu nombre o empresa, igual que en Google Play, y un correo que revises.
-export const RESPONSABLE = '[RESPONSABLE]'
-export const CONTACTO = '[CORREO DE CONTACTO]'
+// Deben coincidir con los datos de Google Play.
+export const RESPONSABLE = 'Brian Iboy'
+export const CONTACTO = 'brianiboy@intellivet.tech'
 /** Cámbiala cada vez que edites el aviso o los términos. */
 export const ACTUALIZADO = '27 de diciembre de 2026'
