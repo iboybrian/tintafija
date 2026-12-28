@@ -15,6 +15,7 @@ test('eliminar la cuenta borra todo lo de ese estudio y nada de otro', async () 
     return cita
   }))
   expect(await archivos(a)).toHaveLength(2)
+  for (const e of [a, b]) expect((await e.cliente.storage.from('logos').upload(`${e.estudio.id}/logo.png`, foto())).error).toBeNull()
 
   expect((await a.cliente.functions.invoke('cuenta', { method: 'POST' })).error).toBeNull()
 
@@ -25,6 +26,9 @@ test('eliminar la cuenta borra todo lo de ese estudio y nada de otro', async () 
   }
   expect(await archivos(a)).toHaveLength(0)
   expect(await archivos(b)).toHaveLength(2)
+  const logo = (e: Estudio) => admin.storage.from('logos').download(`${e.estudio.id}/logo.png`)
+  expect((await logo(a)).error).not.toBeNull()
+  expect((await logo(b)).error).toBeNull()
   const correos = (cita: { id: string }) => admin.from('correos').select().eq('cita_id', cita.id)
   expect(ok(await correos(citas[0]))).toHaveLength(0)
   expect(ok(await correos(citas[1]))).not.toHaveLength(0)

@@ -2,7 +2,7 @@
 export type Correo = {
   id: string; tipo: string; para: string; estudio: string; estudio_whatsapp: string; zona_horaria: string; moneda: string
   cliente: string; tatuador: string; servicio: string; inicio: string; anticipo: number; vence_en: string | null
-  motivo: string | null; cita_id: string; token: string
+  motivo: string | null; cita_id: string; token: string; logo: string | null
 }
 
 type Contenido = {
@@ -14,7 +14,7 @@ type Contenido = {
 
 const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-export function redactar(c: Correo, app: string) {
+export function redactar(c: Correo, app: string, logos: string) {
   const parte = (iso: string, o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('es-GT', { timeZone: c.zona_horaria, ...o }).format(new Date(iso)).replace(/([ap])\.\s?m\./, '$1m')
   const completa = (iso: string) => parte(iso, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })
@@ -85,6 +85,10 @@ export function redactar(c: Correo, app: string) {
 <td align="right" style="padding:12px 0 12px 16px;border-top:1px solid #34343a;font-size:15px;font-weight:bold;color:#ffffff">${escapar(valor)}</td></tr>`
   const mandala = `${app}/correo-mandala${fija ? '' : '-punteado'}.png`
 
+  const encabezado = alDueno ? 'TintaFija' : c.logo
+    ? `<img src="${logos}/${c.logo}" width="220" height="110" alt="${escapar(c.estudio)}" style="display:block;margin:0 auto;border:0">`
+    : escapar(c.estudio)
+
   return {
     asunto,
     text: [
@@ -95,7 +99,7 @@ export function redactar(c: Correo, app: string) {
     html: `<div lang="es" style="background:#f4f5f6;padding:32px 12px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden">${escapar(intro)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0e0e10" style="max-width:520px;margin:0 auto;background:#0e0e10;border-radius:16px;overflow:hidden">
-${fila(escapar(alDueno ? 'TintaFija' : c.estudio), 'padding:28px 24px 20px;font-size:18px;font-weight:bold;color:#d4af37')}
+${fila(encabezado, 'padding:28px 24px 20px;font-size:18px;font-weight:bold;color:#d4af37')}
 ${fila(`<img src="${mandala}" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0">`, 'font-size:0;line-height:0;border-bottom:1px solid #d4af37')}
 ${fila(titulo, 'padding:36px 28px 0;font-size:32px;line-height:1.15;font-weight:bold;letter-spacing:-0.5px;color:#ffffff')}
 ${fila(escapar(intro), 'padding:14px 28px 0;font-size:17px;line-height:1.5;color:#d9d9de')}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { admin, anonimo, azar, crearEstudio, crearUsuario, ok } from '../util'
+import { admin, anonimo, azar, crearEstudio, crearUsuario, ok, PNG } from '../util'
 
 const TABLAS = ['estudios', 'tatuadores', 'horarios', 'dias_libres', 'servicios', 'citas', 'comprobantes']
 
@@ -28,6 +28,20 @@ test('un estudio no puede leer ni tocar los datos de otro', async () => {
   expect((await b.cliente.storage.from('privado').download(ruta)).error).toBeNull()
   expect((await a.cliente.storage.from('privado').download(ruta)).error).not.toBeNull()
   expect((await a.cliente.storage.from('privado').createSignedUrl(ruta, 60)).error).not.toBeNull()
+
+  // Logos: cada dueño solo escribe el suyo, solo PNG y solo en su único archivo.
+  const png = new Blob([PNG], { type: 'image/png' })
+  const logos = (e: typeof a, nombre: string, archivo = png) =>
+    e.cliente.storage.from('logos').upload(nombre, archivo, { upsert: true, contentType: archivo.type })
+  const logoB = `${b.estudio.id}/logo.png`
+  expect((await logos(b, logoB)).error).toBeNull()
+  expect((await logos(b, logoB)).error).toBeNull()
+  expect((await logos(b, `${b.estudio.id}/otro.png`)).error).not.toBeNull()
+  expect((await logos(b, logoB, new Blob(['<svg/>'], { type: 'image/svg+xml' }))).error).not.toBeNull()
+  expect((await logos(a, logoB)).error).not.toBeNull()
+  await a.cliente.storage.from('logos').remove([logoB])
+  expect((await anonimo().storage.from('logos').upload(logoB, png, { upsert: true })).error).not.toBeNull()
+  expect((await admin.storage.from('logos').download(logoB)).error).toBeNull()
 
   expect(ok(await a.cliente.from('servicios').update({ anticipo: 0 }).eq('id', b.servicio.id).select())).toHaveLength(0)
   expect((await a.cliente.from('servicios').insert({ estudio_id: b.estudio.id, nombre: 'Robo', duracion_min: 60, anticipo: 1 })).error).not.toBeNull()

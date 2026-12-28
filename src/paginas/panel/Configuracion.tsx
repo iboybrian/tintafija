@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Aviso, Campo, EnlacesLegales } from '../../componentes/ui'
 import { dinero, duracion, nombreDia } from '../../lib/formato'
+import { quitarLogo, subirLogo, urlLogo } from '../../lib/logo'
 import { mensajeError, supabase } from '../../lib/supabase'
 import type { DiaLibre, Horario, Servicio, Tatuador } from '../../lib/tipos'
 import { usarPanel } from './contexto'
@@ -293,6 +294,24 @@ export function Configuracion() {
               )}
             </Campo>
           </div>
+        </Guardar>
+      </section>
+
+      <section className="hoja grid gap-4">
+        <h2>Logo</h2>
+        {e.logo_en && (
+          <div className="grid justify-items-start gap-3">
+            <img src={urlLogo(e)!} alt={`Logo de ${e.nombre}`} width={220} height={110} className="rounded-lg bg-tinta p-3" />
+            <button className="enlace min-h-11" onClick={async () => {
+              const { error } = await luego(quitarLogo(e))
+              setError(error ? mensajeError(error) : '')
+            }}>Quitar logo</button>
+          </div>
+        )}
+        <Guardar boton="Guardar logo" limpiar guardar={(d) => luego(subirLogo(e, d.get('logo') as File))}>
+          <Campo etiqueta={e.logo_en ? 'Cambiar logo' : 'Imagen del logo'} ayuda="PNG, JPG o WebP. Sale arriba de los correos que reciben tus clientes.">
+            {(p) => <input {...p} name="logo" type="file" required accept="image/png,image/jpeg,image/webp" className="entrada" />}
+          </Campo>
         </Guardar>
       </section>
 

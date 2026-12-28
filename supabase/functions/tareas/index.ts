@@ -3,9 +3,10 @@ import { db } from '../_shared/base.ts'
 import { type Correo, redactar } from './correo.ts'
 
 const APP = Deno.env.get('APP_URL')!
+const LOGOS = `${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/logos`
 
 async function enviar(c: Correo) {
-  const { asunto, html, text } = redactar(c, APP)
+  const { asunto, html, text } = redactar(c, APP, LOGOS)
   const clave = Deno.env.get('RESEND_API_KEY')
   const buzon = Deno.env.get('MAILPIT_URL')
   const r = clave

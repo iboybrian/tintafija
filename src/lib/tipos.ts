@@ -11,6 +11,7 @@ export type Estudio = {
   link_pago: string | null
   politica_anticipo: string
   horas_bloqueo: number
+  logo_en: string | null
 }
 export type Tatuador = { id: string; nombre: string; activo: boolean }
 export type Servicio = { id: string; nombre: string; duracion_min: number; anticipo: number; activo: boolean }

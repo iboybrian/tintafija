@@ -9,6 +9,8 @@ const CORS = {
 const json = (datos: unknown, status = 200) => Response.json(datos, { status, headers: CORS })
 
 async function borrarArchivos(estudio: string) {
+  const { error } = await db.storage.from('logos').remove([`${estudio}/logo.png`])
+  if (error) throw error
   const privado = db.storage.from('privado')
   while (true) {
     const { data, error } = await privado.list(estudio, { limit: 1000 })

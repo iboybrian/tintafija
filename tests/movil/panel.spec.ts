@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { citaManual, crearEstudio, crearUsuario, azar, entrar, fecha, ok, sinDesborde } from '../util'
+import { admin, cadaMinuto, citaManual, crearEstudio, crearUsuario, azar, entrar, esperarCorreo, fecha, ok, reservar, sinDesborde } from '../util'
 
 test('el dueño configura su estudio desde cero en el celular', async ({ page }) => {
   const { cliente, correo } = await crearUsuario()
@@ -95,4 +95,46 @@ test('la agenda muestra la semana, los anticipos y la inasistencia', async ({ pa
   await expect(page.getByText(/Q\s?200\.00/)).toBeVisible()
   await sinDesborde(page)
   await page.screenshot({ path: 'test-results/agenda.png', fullPage: true })
+})
+
+test('sube su logo, sale en los correos del cliente y lo puede quitar', async ({ page }) => {
+  const e = await crearEstudio()
+  const logo = async () => ok(await admin.from('estudios').select('logo_en').eq('id', e.estudio.id).single()).logo_en
+  await entrar(page, e.correo)
+  await page.goto('/panel/configuracion')
+  const campo = page.getByLabel(/Imagen del logo|Cambiar logo/)
+  await campo.setInputFiles({ name: 'no.png', mimeType: 'image/png', buffer: Buffer.from('no es imagen') })
+  await page.getByRole('button', { name: 'Guardar logo' }).click()
+  await expect(page.getByRole('alert')).toContainText('No pudimos leer esa imagen')
+
+  // Logo negro sin fondo: se perdería sobre el correo negro, así que debe quedar con fondo blanco.
+  const negro = await page.evaluate(() => {
+    const l = document.createElement('canvas')
+    l.width = 300
+    l.height = 100
+    l.getContext('2d')!.fillRect(100, 25, 100, 50)
+    return l.toDataURL('image/png').split(',')[1]
+  })
+  await campo.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(negro, 'base64') })
+  await page.getByRole('button', { name: 'Guardar logo' }).click()
+  const imagen = page.getByRole('img', { name: /^Logo de/ })
+  await expect(imagen).toBeVisible()
+  await expect.poll(() => imagen.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([440, 220])
+  const pixeles = await page.evaluate(async (src) => {
+    const i = await createImageBitmap(await (await fetch(src)).blob())
+    const c = Object.assign(document.createElement('canvas'), { width: 440, height: 220 }).getContext('2d')!
+    c.drawImage(i, 0, 0)
+    return [[60, 110], [220, 110]].map(([x, y]) => [...c.getImageData(x, y, 1, 1).data])
+  }, (await imagen.getAttribute('src'))!)
+  expect(pixeles).toEqual([[255, 255, 255, 255], [0, 0, 0, 255]])
+  await sinDesborde(page)
+
+  const { cita } = await reservar(e)
+  await cadaMinuto()
+  const correo = await esperarCorreo(cita.cliente_correo, 'Sube tu comprobante')
+  expect(correo.HTML).toContain(`/logos/${e.estudio.id}/logo.png?v=${Math.floor(Date.parse(await logo()) / 1000)}`)
+
+  await page.getByRole('button', { name: 'Quitar logo' }).click()
+  await expect(imagen).toHaveCount(0)
+  expect(await logo()).toBeNull()
 })
