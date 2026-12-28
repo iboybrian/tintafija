@@ -1,66 +1,11 @@
 // Tareas programadas: pg_cron la llama con un secreto. Envía los correos en cola y borra archivos viejos.
 import { db } from '../_shared/base.ts'
-
-type Correo = {
-  id: string; tipo: string; para: string; estudio: string; estudio_whatsapp: string; zona_horaria: string; moneda: string
-  cliente: string; tatuador: string; servicio: string; inicio: string; anticipo: number; vence_en: string | null
-  motivo: string | null; cita_id: string; token: string
-}
+import { type Correo, redactar } from './correo.ts'
 
 const APP = Deno.env.get('APP_URL')!
-const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-const fecha = (iso: string, zona: string) => new Intl.DateTimeFormat('es-GT', {
-  timeZone: zona, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit',
-}).format(new Date(iso)).replace(/([ap])\.\s?m\./, '$1m')
-
-function redactar(c: Correo) {
-  const cuando = fecha(c.inicio, c.zona_horaria)
-  const plazo = c.vence_en ? fecha(c.vence_en, c.zona_horaria) : ''
-  const monto = new Intl.NumberFormat('es-GT', { style: 'currency', currency: c.moneda }).format(c.anticipo)
-  const linkCita = `${APP}/cita/${c.token}`
-  const detalle = `${c.servicio} con ${c.tatuador}, ${cuando}.`
-  const hola = `Hola, ${c.cliente}.`
-
-  const tipos: Record<string, { asunto: string; parrafos: string[]; boton?: [string, string] }> = {
-    reserva: {
-      asunto: `Sube tu comprobante para confirmar en ${c.estudio}`,
-      parrafos: [hola, `Apartamos tu horario. ${detalle}`,
-        `Para confirmarlo, envía el anticipo de ${monto} al estudio y sube tu comprobante antes del ${plazo}. Si no, el horario se libera.`,
-        'Este link es privado. Guárdalo para ver tu cita y subir el comprobante.'],
-      boton: ['Ver cómo pagar y subir comprobante', linkCita],
-    },
-    comprobante: {
-      asunto: `Comprobante por revisar: ${c.cliente}`,
-      parrafos: [`${c.cliente} subió su comprobante de ${monto}.`, detalle, 'El horario sigue apartado hasta que decidas.'],
-      boton: ['Revisar comprobante', `${APP}/panel/cita/${c.cita_id}`],
-    },
-    confirmada: { asunto: `Tu cita en ${c.estudio} está confirmada`, parrafos: [hola, 'Tu cita está confirmada.', detalle], boton: ['Ver mi cita', linkCita] },
-    rechazado: {
-      asunto: `${c.estudio} no aprobó tu comprobante`,
-      parrafos: [hola, `El estudio no aprobó tu comprobante. Motivo: ${c.motivo ?? ''}`,
-        `Puedes subir otro antes del ${plazo}. Tu horario sigue apartado hasta entonces.`, detalle],
-      boton: ['Subir otro comprobante', linkCita],
-    },
-    cancelada: { asunto: `${c.estudio} canceló tu cita`, parrafos: [hola, 'El estudio canceló tu cita.', detalle] },
-    reprogramada: { asunto: `Cambió el horario de tu cita en ${c.estudio}`, parrafos: [hola, 'El estudio cambió tu cita. Este es el nuevo horario:', detalle], boton: ['Ver mi cita', linkCita] },
-    recordatorio_48: { asunto: `Recordatorio: tu cita en ${c.estudio}`, parrafos: [hola, 'Se acerca tu cita.', detalle, 'Si no puedes llegar, avísale al estudio cuanto antes.'], boton: ['Ver mi cita', linkCita] },
-    recordatorio_3: { asunto: `Tu cita en ${c.estudio} es en unas horas`, parrafos: [hola, 'Tu cita es hoy.', detalle, '¡Te esperan!'], boton: ['Ver mi cita', linkCita] },
-  }
-  const { asunto, parrafos, boton } = tipos[c.tipo]
-  const contacto = c.tipo === 'comprobante' ? [] : [`¿Dudas? Escribe al estudio: https://wa.me/${c.estudio_whatsapp}`]
-  return {
-    asunto,
-    text: [...parrafos, ...(boton ? [`${boton[0]}: ${boton[1]}`] : []), ...contacto].join('\n\n'),
-    html: `<div lang="es" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#0e0e10;max-width:520px">
-${parrafos.map((p) => `<p>${escapar(p)}</p>`).join('\n')}
-${boton ? `<p><a href="${boton[1]}" style="display:inline-block;background:#d4af37;color:#0e0e10;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:bold">${boton[0]}</a></p>` : ''}
-${contacto.length ? `<p>¿Dudas? <a href="https://wa.me/${c.estudio_whatsapp}" style="color:#6f5408">Escribe al estudio por WhatsApp</a></p>` : ''}
-</div>`,
-  }
-}
 
 async function enviar(c: Correo) {
-  const { asunto, html, text } = redactar(c)
+  const { asunto, html, text } = redactar(c, APP)
   const clave = Deno.env.get('RESEND_API_KEY')
   const buzon = Deno.env.get('MAILPIT_URL')
   const r = clave

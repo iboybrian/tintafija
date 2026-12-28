@@ -56,6 +56,7 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - El dorado no se lee como texto sobre blanco. Los enlaces usan un bronce oscuro.
 - En toda la app, línea punteada es "pendiente" y relleno es "confirmada".
 - Las imágenes de `public/capturas` son del estudio de ejemplo. Si cambian esas pantallas, hay que tomarlas de nuevo.
+- Los correos usan el mismo mandala: punteado si la cita está pendiente, relleno si está confirmada. Son imágenes PNG en `public/`, porque Gmail no muestra SVG. Si cambia `Mandala.tsx`, hay que generarlas de nuevo.
 - (tú) La landing muestra 8 fotos de estilos comunes. Son de Unsplash, sin rostros reconocibles, con crédito y con la aclaración de que no son trabajos hechos con TintaFija.
 - El estudio de ejemplo no acepta reservas, para no guardar datos de curiosos.
 - `npm run demo` solo toca el estudio marcado como demo.
