@@ -24,6 +24,7 @@ export function EnlacesLegales({ className = 'enlace' }: { className?: string })
 const ICONOS = {
   agenda: 'M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4',
   mas: 'M12 5v14M5 12h14',
+  clientes: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3 5.5',
   ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
   salir: 'M14 4H5v16h9M10 12h11M17.5 8.5 21 12l-3.5 3.5',
   copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',

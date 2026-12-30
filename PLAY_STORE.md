@@ -39,6 +39,6 @@ Punto de partida. Tú respondes por lo que declares, así que compáralo con las
 - Se comparten con terceros: Supabase, Resend, Cloudflare y el alojamiento son proveedores que trabajan para TintaFija. Google [no cuenta eso como compartir](https://support.google.com/googleplay/android-developer/answer/10787469).
 - Edad: mayores de 18 años. Anuncios: no.
 
-## El cobro de los $19
+## El cobro de los $17
 
 No vendas la mensualidad dentro de la app ni pongas un enlace a una página de pago. Google [exige su propio sistema de cobro](https://support.google.com/googleplay/android-developer/answer/9858738) para suscripciones digitales. Sí [se permite](https://support.google.com/googleplay/android-developer/answer/10281818) que el dueño pague fuera y solo entre con su cuenta. El anticipo del tatuaje no tiene ese problema, porque paga un servicio físico.

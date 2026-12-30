@@ -113,6 +113,34 @@ test('la agenda muestra la semana, los anticipos y la inasistencia', async ({ pa
   await page.screenshot({ path: 'test-results/agenda.png', fullPage: true })
 })
 
+test('el directorio junta las citas de cada cliente y muestra los anticipos pendientes', async ({ page }) => {
+  const e = await crearEstudio()
+  const maria = { p_nombre: 'María José', p_whatsapp: '4444 3333' }
+  const pasada = ok(await citaManual(e, { ...maria, p_fecha: fecha(-20) }))
+  expect((await e.cliente.rpc('marcar_cita', { p_cita: pasada, p_estado: 'llego' })).error).toBeNull()
+  ok(await citaManual(e, { ...maria, p_fecha: fecha(7), p_pedir_anticipo: true }))
+  ok(await citaManual(e, { p_nombre: 'Pedro Sin Deuda', p_whatsapp: '3333 2222', p_fecha: fecha(8) }))
+
+  await entrar(page, e.correo)
+  await page.getByRole('link', { name: 'Clientes' }).click()
+  await expect(page.getByRole('heading', { name: 'Clientes (2)' })).toBeVisible()
+  await expect(page.getByText(/Debe Q\s?200\.00/)).toBeVisible()
+  await page.getByText('María José').click()
+  await expect(page.getByText('2 citas')).toBeVisible()
+  await expect(page.getByText(/Anticipo Q\s?200\.00 por pagar/)).toBeVisible()
+  await sinDesborde(page)
+  await page.screenshot({ path: 'test-results/clientes.png', fullPage: true })
+
+  await page.getByLabel('Buscar cliente').fill('3333 2222')
+  await expect(page.getByText('Pedro Sin Deuda')).toBeVisible()
+  await expect(page.getByText('María José')).toHaveCount(0)
+  await page.getByLabel('Buscar cliente').fill('maria')
+  await expect(page.getByText('María José')).toBeVisible()
+  await page.getByLabel('Buscar cliente').fill('')
+  await page.getByLabel(/Con anticipo pendiente/).check()
+  await expect(page.getByText('Pedro Sin Deuda')).toHaveCount(0)
+})
+
 test('sube su logo, sale en los correos del cliente y lo puede quitar', async ({ page }) => {
   const e = await crearEstudio()
   const logo = async () => ok(await admin.from('estudios').select('logo_en').eq('id', e.estudio.id).single()).logo_en

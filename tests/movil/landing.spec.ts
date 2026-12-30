@@ -7,7 +7,7 @@ test('la landing cabe en el celular, muestra el precio y lleva al demo', async (
   await ipPropia(page)
   await page.goto('/')
   await sinDesborde(page)
-  await expect(page.getByText('$19 USD al mes')).toBeVisible()
+  await expect(page.getByText('$17 USD al mes')).toBeVisible()
   const fotos = page.locator('img[src^="/fotos/"]')
   await expect(fotos).toHaveCount(8)
   for (const foto of await fotos.all()) {

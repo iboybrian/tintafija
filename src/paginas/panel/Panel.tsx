@@ -6,6 +6,7 @@ import { mensajeError, supabase } from '../../lib/supabase'
 import type { Estudio, MetodoPago, Servicio, Tatuador } from '../../lib/tipos'
 import { Agenda } from './Agenda'
 import { Cita } from './Cita'
+import { Clientes } from './Clientes'
 import { Configuracion } from './Configuracion'
 import type { Contexto } from './contexto'
 import { CrearEstudio } from './CrearEstudio'
@@ -64,9 +65,10 @@ export default function Panel() {
       <div className="oscuro flex items-center justify-between bg-tinta px-4 py-1.5 text-white lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:p-4">
         <Marca />
         {estudio && (
-          <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 bg-tinta pb-[env(safe-area-inset-bottom)] lg:static lg:grid-cols-1 lg:gap-1">
+          <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 bg-tinta pb-[env(safe-area-inset-bottom)] lg:static lg:grid-cols-1 lg:gap-1">
             <NavLink to="/panel" end className={pestana}><Icono de="agenda" />Agenda</NavLink>
             <NavLink to="/panel/nueva" className={pestana}><Icono de="mas" />Nueva cita</NavLink>
+            <NavLink to="/panel/clientes" className={pestana}><Icono de="clientes" />Clientes</NavLink>
             <NavLink to="/panel/configuracion" className={pestana}><Icono de="ajustes" />Configuración</NavLink>
           </nav>
         )}
@@ -99,6 +101,7 @@ export default function Panel() {
                 } />
                 <Route path="nueva" element={<NuevaCita />} />
                 <Route path="cita/:id" element={<Cita />} />
+                <Route path="clientes" element={<Clientes />} />
                 <Route path="configuracion" element={<Configuracion />} />
               </Route>
             </Routes>

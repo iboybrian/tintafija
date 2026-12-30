@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Mandala } from '../componentes/Mandala'
 import { EnlacesLegales, Etiqueta, Marca } from '../componentes/ui'
+import { linkWhatsapp } from '../lib/formato'
 
 /** Una cita de muestra: es esténcil punteado hasta que se aprueba el anticipo, y entonces es tinta. */
 function CitaDeMuestra() {
@@ -162,10 +163,14 @@ export function Landing() {
       <div className="oscuro bg-tinta text-white">
         <section className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-14">
           <div className="grid gap-1">
-            <h2 className="text-3xl font-bold sm:text-4xl">$19 USD al mes</h2>
+            <h2 className="text-3xl font-bold sm:text-4xl">$17 USD al mes</h2>
             <p className="text-white/70">Un precio por estudio, con todos tus tatuadores.</p>
           </div>
-          <Link to="/registro" className="boton max-sm:w-full">Crear mi estudio</Link>
+          <div className="flex flex-wrap gap-3 max-sm:w-full">
+            <Link to="/registro" className="boton max-sm:w-full">Crear mi estudio</Link>
+            <a href={linkWhatsapp('50244647474', 'Hola, quiero saber más de TintaFija para mi estudio.')}
+              target="_blank" rel="noreferrer" className="boton-linea max-sm:w-full">Escribir por WhatsApp</a>
+          </div>
         </section>
         <footer className="mx-auto max-w-6xl px-4 text-sm text-white/70">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/15 py-4">
