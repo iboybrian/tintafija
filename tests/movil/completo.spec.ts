@@ -12,11 +12,11 @@ test('de punta a punta: crea estudio, reserva, sube comprobante, aprueba y confi
   // La dueña crea su cuenta y su estudio.
   await dueno.goto('/registro')
   await dueno.getByLabel('Correo').fill(correoDueno)
-  await dueno.getByLabel('Nueva contraseña').fill(CLAVE)
   await dueno.getByRole('button', { name: 'Crear cuenta' }).click()
   await dueno.goto(enlaceDe((await esperarCorreo(correoDueno, 'Confirma tu cuenta', 15_000)).HTML))
   await dueno.getByLabel('Nombre del estudio').fill(`Aguja ${id}`)
   await dueno.getByLabel('WhatsApp del estudio').fill('5555 1234')
+  await dueno.getByLabel('Nueva contraseña').fill(CLAVE)
   await dueno.getByRole('button', { name: 'Crear estudio' }).click()
 
   // Configura tatuador, horario, servicio y pago.

@@ -8,6 +8,8 @@ Decisiones menores tomadas durante la construcción. Las marcadas con (tú) las 
 - (tú) Solo entra el dueño, con correo y contraseña. Un estudio por cuenta.
 - Algunas direcciones están reservadas (`panel`, `entrar`, `cita` y otras) para que ningún estudio tape una página de la app.
 - Un número de WhatsApp de 8 dígitos recibe el prefijo 502 si el estudio está en la zona horaria de Guatemala. En otros países se escribe con código.
+- La contraseña se elige al crear el estudio, no al registrarse. Antes de confirmar el correo, cualquiera pudo registrarlo con otra contraseña, así que la base la borra al confirmar.
+- Los enlaces de confirmar y de recuperar solo abren sesión en el navegador que los pidió. Quien confirma en otro navegador elige su contraseña con “Olvidé mi contraseña”.
 
 ## Datos y seguridad
 

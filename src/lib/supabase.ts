@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  // Con pkce, un enlace con la sesión de otra cuenta no reemplaza la de este navegador.
+  { auth: { flowType: 'pkce' } },
 )
 
 const MENSAJES: Record<string, string> = {

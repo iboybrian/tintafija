@@ -64,7 +64,7 @@ const Correo = () => (
     {(p) => <input {...p} name="correo" type="email" autoComplete="email" required className="entrada" />}
   </Campo>
 )
-const Clave = ({ nueva }: { nueva?: boolean }) => (
+export const Clave = ({ nueva }: { nueva?: boolean }) => (
   <Campo etiqueta={nueva ? 'Nueva contraseña' : 'Contraseña'} ayuda={nueva ? 'Al menos 8 caracteres.' : undefined}>
     {(p) => (
       <input {...p} name="clave" type="password" required minLength={nueva ? 8 : undefined}
@@ -93,14 +93,14 @@ export function Entrar() {
 export function Registro() {
   return (
     <Formulario titulo="Crea tu cuenta" boton="Crear cuenta"
-      listo={() => <p>Revisa tu correo y abre el enlace para confirmar tu cuenta. Después creas tu estudio.</p>}
+      listo={() => <p>Revisa tu correo y abre el enlace en este mismo navegador. Ahí eliges tu contraseña y creas tu estudio.</p>}
+      // La contraseña se elige después de confirmar el correo. Auth exige una aquí: va una al azar que nadie usa.
       enviar={(d, captchaToken) => supabase.auth.signUp({
-        email: texto(d, 'correo'), password: String(d.get('clave')),
+        email: texto(d, 'correo'), password: crypto.randomUUID(),
         options: { captchaToken, emailRedirectTo: `${location.origin}/panel` },
       })}
       pie={<p>¿Ya tienes cuenta? <Link className="enlace" to="/entrar">Entra a tu estudio</Link></p>}>
       <Correo />
-      <Clave nueva />
       <p className="text-sm text-gris">
         Al crear tu cuenta aceptas los <Link className="enlace" to="/terminos" target="_blank">términos</Link> y el{' '}
         <Link className="enlace" to="/privacidad" target="_blank">aviso de privacidad</Link>.
@@ -110,12 +110,14 @@ export function Registro() {
 }
 
 export function Recuperar() {
+  const confirmado = useLocation().state?.confirmado
   return (
-    <Formulario titulo="Recupera tu contraseña" boton="Enviar enlace"
-      listo={() => <p>Si ese correo tiene una cuenta, ya va en camino un enlace para cambiar la contraseña.</p>}
+    <Formulario titulo={confirmado ? 'Elige tu contraseña' : 'Recupera tu contraseña'} boton="Enviar enlace"
+      listo={() => <p>Si ese correo tiene una cuenta, ya va en camino un enlace para cambiar la contraseña. Ábrelo en este mismo navegador.</p>}
       enviar={(d, captchaToken) => supabase.auth.resetPasswordForEmail(texto(d, 'correo'), {
         captchaToken, redirectTo: `${location.origin}/nueva-clave`,
       })}>
+      {confirmado && <p>Tu correo ya está confirmado, pero abriste el enlace en otro navegador. Escríbelo y te enviamos otro enlace para elegir tu contraseña.</p>}
       <Correo />
     </Formulario>
   )
@@ -127,8 +129,9 @@ export function NuevaClave() {
       listo={() => <p>Contraseña guardada. <Link className="enlace" to="/panel">Ir a mi agenda</Link></p>}
       enviar={async (d) => {
         const { data } = await supabase.auth.getSession()
-        if (!data.session) {
-          return { error: { code: 'P0001', message: 'Este enlace ya venció. Pide uno nuevo en “Olvidé mi contraseña”.' } }
+        // Si el código sigue en la dirección, el enlace no sirvió y la sesión abierta puede ser de otra cuenta.
+        if (!data.session || /[?#&](code|error)=/.test(location.href)) {
+          return { error: { code: 'P0001', message: 'Este enlace ya venció o se abrió en otro navegador. Pide uno nuevo en “Olvidé mi contraseña” y ábrelo en el mismo navegador.' } }
         }
         return supabase.auth.updateUser({ password: String(d.get('clave')) })
       }}>

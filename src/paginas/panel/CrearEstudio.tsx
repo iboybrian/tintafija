@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Aviso, Campo, EnlacesLegales } from '../../componentes/ui'
 import { mensajeError, supabase } from '../../lib/supabase'
+import { Clave } from '../Cuenta'
 
 export const aSlug = (nombre: string) =>
   nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -14,7 +15,11 @@ export function CrearEstudio({ alCrear }: { alCrear: () => void }) {
 
   async function crear(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
-    const whatsapp = String(new FormData(ev.currentTarget).get('whatsapp'))
+    const datos = new FormData(ev.currentTarget)
+    const whatsapp = String(datos.get('whatsapp'))
+    // Va antes que el estudio: al confirmar el correo la cuenta queda sin contraseña. same_password: ya se guardó en otro intento.
+    const clave = await supabase.auth.updateUser({ password: String(datos.get('clave')) })
+    if (clave.error && clave.error.code !== 'same_password') return setError(mensajeError(clave.error))
     const { error } = await supabase.from('estudios').insert({ nombre: nombre.trim(), slug: direccion, whatsapp })
     if (error) setError(mensajeError(error))
     else alCrear()
@@ -35,6 +40,7 @@ export function CrearEstudio({ alCrear }: { alCrear: () => void }) {
       <Campo etiqueta="WhatsApp del estudio" ayuda="Si no es de Guatemala, incluye el código de país.">
         {(p) => <input {...p} name="whatsapp" type="tel" required className="entrada" />}
       </Campo>
+      <Clave nueva />
       <Aviso>{error}</Aviso>
       <button className="boton">Crear estudio</button>
       <EnlacesLegales className="enlace text-sm" />

@@ -46,7 +46,12 @@ export default function Panel() {
   }, [])
   useEffect(() => { if (usuario) recargar() }, [usuario, recargar])
 
-  if (sesion === null) return <Navigate to="/entrar" replace />
+  if (sesion === null) {
+    // Un código sin usar es de quien confirmó su correo en otro navegador: aún no tiene contraseña para entrar.
+    return /[?&]code=/.test(location.search)
+      ? <Navigate to="/recuperar" state={{ confirmado: true }} replace />
+      : <Navigate to="/entrar" replace />
+  }
   const estudio = datos?.estudio
   const falta = datos && (!datos.tatuadores.some((t) => t.activo) || !datos.servicios.some((s) => s.activo)
     || !(datos.metodos.length || estudio?.instrucciones_pago))
